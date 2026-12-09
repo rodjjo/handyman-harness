@@ -1,0 +1,11 @@
+[package]
+name = "harness-log"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Stdout logging for the harness built on the standard `log` facade: component-tagged INFO/WARNING/ERROR/DEBUG lines in the format `YYYY-MM-DD - [component] - LEVEL - message`, with a configurable log level."
+
+[dependencies]
+log = { workspace = true }
+chrono = { workspace = true }

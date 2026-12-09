@@ -1,0 +1,16 @@
+[package]
+name = "harness-user-question"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The model-facing `ask_user_question` tool: the question/answer protocol, its schema + validation + error taxonomy, and the asker seam the session implements to suspend a turn on the user's browser."
+
+[dependencies]
+harness-client = { path = "../harness-client" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["sync"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

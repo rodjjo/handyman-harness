@@ -1,0 +1,13 @@
+[package]
+name = "harness-images"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Image preparation for vision input: decode, bound to a maximum side without upscaling, and re-encode for the wire."
+
+[dependencies]
+# Decoding/encoding the upload formats, and the resize filter. Codec features are listed
+# explicitly so the build pulls only what the harness accepts (the same four containers
+# `read_image` recognises: PNG, JPEG, GIF, WebP).
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }

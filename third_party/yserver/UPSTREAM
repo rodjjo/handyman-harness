@@ -1,0 +1,6 @@
+upstream https://github.com/joske/yserver
+commit 61fec18ab92d7fbbe2fc351c50abf691a3baf7a5
+date 2026-09-18
+vendored yserver-protocol, yserver-core, taken-from-kms/xkb.rs, LICENSE
+trimmed core_loop/xdmcp.rs (see TRIM.md)
+rustc 1.98.1 (edition 2024), cargo check green in this tree

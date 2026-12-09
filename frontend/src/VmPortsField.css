@@ -1,0 +1,160 @@
+/* The **port mappings editor**'s own styles (`specs/qemu-vms-specs.md` §4.3): the table, and the small
+   modal that writes one row.
+ *
+ * The editor is used in two places — the create form and the settings dialog — so it brings its own
+ * styles with it (`VmPortsField.jsx` imports this file). Reused, not repeated: the modal shell
+ * (`modal-overlay`, `modal`, `modal__header`, `modal__title`, `modal__close`, `modal__body`,
+ * `modal__footer`, `modal__cancel`, `modal__error`) comes from `sessions.css`, and the fields, notes and
+ * primary button (`vm__field`, `vm__form-note`, `vm__create`) from `VmModal.css`. */
+
+/* A boxed section, like the settings dialog's other ones: the editor does not know which dialog it is
+   in, so it carries its own frame rather than borrowing one. It fills whatever it is given — the
+   create form hands it a whole grid row, the settings dialog a full-width section — so it asks for no
+   width of its own and never overflows the one it has (`min-width: 0` is what lets the table below
+   shrink instead of pushing the dialog wider). */
+.vm-ports {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg-code);
+}
+
+.vm-ports__title {
+  margin: 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+/* A row of fields inside the small modal, aligned on the inputs' baseline. The fields share the row
+   and their inputs fill it, so the dialog's width is what decides how they sit: a wide one puts all
+   three on one line, a narrow one wraps them rather than squeezing a port number to nothing. */
+.vm-ports__row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.vm-ports__row > .vm__field {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+
+.vm-ports__row > .vm__field input,
+.vm-ports__row > .vm__field select {
+  width: 100%;
+}
+
+/* --- the table ------------------------------------------------------------ */
+
+.vm-ports__table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+/* A mapping is read character by character (an address, a port, a protocol), so those cells hold one
+   line. The rule is deliberately **not** blanket `nowrap`: the manager's own state sentence is the
+   cell that carries the width, and it has to be able to wrap, or the table's minimum width exceeds a
+   narrow dialog and the body scrolls sideways — which is what a `nowrap` on every `th`/`td` did. */
+.vm-ports__table th,
+.vm-ports__table td {
+  padding: 0.3rem 0.45rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+/* The host cell is first, the guest and protocol cells next, and the actions are the last column
+   whichever way the optional state column shifts the count. */
+.vm-ports__host,
+.vm-ports__table td:nth-child(2),
+.vm-ports__table td:nth-child(3),
+.vm-ports__actions {
+  white-space: nowrap;
+}
+
+.vm-ports__table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* The host side and the mapping's state are what a row is read for, and both are read character by
+   character: an address and a port, and the manager's own word for what happened to it. */
+.vm-ports__host,
+.vm-ports__state {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+/* `failed: cannot bind …` is the manager's own row: a long sentence, worth wrapping rather than
+   stretching the table — which is also why this is the column that absorbs the room the fixed-width
+   ones leave. The class selector is what lets it win over the cell rule above, so the wrap is real. */
+.vm-ports__state {
+  width: 100%;
+  color: var(--text-dim);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.vm-ports__actions {
+  display: flex;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.vm-ports__actions button {
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.vm-ports__actions button:disabled {
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+
+/* --- the small modal that writes one mapping ------------------------------ */
+
+/* Above the dialog it belongs to (`.modal-overlay` is z-index 30): this one is opened *from* a dialog,
+   so it has to sit over it. The class is also how that dialog knows the key is this modal's, not its
+   own (`VmEditModal`'s Escape handler looks for it). */
+.vm-ports__overlay {
+  z-index: 60;
+}
+
+/* Wide enough for the mapping's four facts: the bind address gets a line of its own and the three
+   fields under it share one line instead of wrapping into a column. */
+.modal--vm-ports {
+  width: min(38rem, 94vw);
+}
+
+.vm-ports__body {
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* The bind address is the one field on a line of its own, and it runs the dialog's width. */
+.vm-ports__body > .vm__field {
+  width: 100%;
+  min-width: 0;
+}
+
+.vm-ports__body > .vm__field input {
+  width: 100%;
+}

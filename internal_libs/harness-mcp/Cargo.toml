@@ -1,0 +1,27 @@
+[package]
+name = "harness-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The Model Context Protocol client bridge: external MCP servers declared in the harness database, their tools bridged into the native tool registry under `mcp__<server>__<tool>`."
+
+[dependencies]
+harness-client = { path = "../harness-client" }
+harness-database = { path = "../harness-database" }
+harness-log = { path = "../harness-log" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+sha2 = { workspace = true }
+base64 = { workspace = true }
+tokio = { workspace = true, features = ["process", "io-util", "sync", "time"] }
+reqwest = { workspace = true }
+
+# Process-group signalling for the stdio transport's SIGTERM → grace → SIGKILL shutdown.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+axum = { workspace = true }
+tokio = { workspace = true, features = ["process", "io-util", "sync", "time", "net", "rt-multi-thread", "macros", "test-util"] }

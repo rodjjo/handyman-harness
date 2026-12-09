@@ -1,0 +1,21 @@
+[package]
+name = "handyman-harness"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Hosts the compiled frontend over HTTP and wires the harness libraries together through harness-core."
+
+[[bin]]
+name = "handyman-harness"
+path = "src/main.rs"
+
+[dependencies]
+harness-httpd = { path = "../internal_libs/harness-httpd" }
+harness-client = { path = "../internal_libs/harness-client" }
+harness-core = { path = "../internal_libs/harness-core" }
+harness-goals = { workspace = true }
+harness-filesystem-tools = { path = "../internal_libs/harness-filesystem-tools" }
+harness-log = { path = "../internal_libs/harness-log" }
+clap = { workspace = true }
+tokio = { workspace = true }

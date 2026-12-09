@@ -1,0 +1,35 @@
+{
+  "name": "harness-frontend",
+  "private": true,
+  "version": "0.1.73",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "description": "React frontend for handyman-harness. Built with Vite into local assets so the served app runs offline (no CDN links).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --outDir build",
+    "preview": "vite preview --outDir build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@novnc/novnc": "^1.7.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^10.1.0",
+    "react-syntax-highlighter": "^16.1.1",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.0.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "happy-dom": "^15.1.1",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.8"
+  }
+}

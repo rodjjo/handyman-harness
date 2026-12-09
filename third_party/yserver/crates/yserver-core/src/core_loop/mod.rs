@@ -1,0 +1,45 @@
+//! Single-threaded core loop scaffolding.
+//!
+//! This module is being grown phase-by-phase per
+//! `docs/superpowers/plans/2026-05-06-single-threaded-core.md`. In its
+//! current form (Phase B) it only exposes the message types; the
+//! sender/receiver pair and `run_core` come online in B2/B4.
+
+pub mod auth;
+pub mod barriers;
+pub mod client_io;
+pub mod client_reader;
+pub mod composite_overlay;
+pub mod damage_fanout;
+pub mod fanout;
+pub mod generation;
+pub mod input_inventory;
+pub mod key_fanout;
+pub mod message;
+pub mod pointer_fanout;
+pub mod poll_tokens;
+pub mod process_disconnect;
+pub mod process_request;
+pub mod reset;
+pub mod run;
+pub mod sender;
+pub mod setup_thread;
+// Only the inert stub of the XDMCP service: the real one (`xdmcp.rs`) was trimmed away with
+// its feature (specs/harness-display.md §4.2, third_party/yserver/TRIM.md). The stub keeps the
+// same shape, so `run.rs` and friends stay free of any `cfg`.
+#[path = "xdmcp_stub.rs"]
+pub mod xdmcp;
+pub mod xi1_focus;
+pub mod xi1_state_notify;
+pub mod xkb_layout;
+
+pub use generation::{Generation, GenerationCounter};
+pub use input_inventory::{DeviceNode, InputInventory};
+pub use message::{
+    DeviceInfo, HostInputEvent, Message, SYNTH_SCROLL_DOWN, SYNTH_SCROLL_LEFT, SYNTH_SCROLL_RIGHT,
+    SYNTH_SCROLL_UP, SetupAllocateResponse,
+};
+pub use reset::ResetPolicy;
+pub use run::{handle_host_input, run_core};
+pub use sender::{BoundSender, CoreReceiver, CoreSender, NOTIFY_TOKEN, channel};
+pub use xdmcp::XdmcpService;

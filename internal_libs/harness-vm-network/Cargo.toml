@@ -1,0 +1,20 @@
+[package]
+name = "harness-vm-network"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The VMs' network: a unix-socket conduit to QEMU, our DHCP, and a userspace relay to host sockets."
+
+[dependencies]
+harness-log = { path = "../harness-log" }
+# The MAC of a **command** peer, derived from its id the way a machine's is (`§4.2`).
+sha2 = { workspace = true }
+# `fcntl(2)`: clearing `FD_CLOEXEC` on the conduit's guest end so QEMU inherits it (`§4.5`).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

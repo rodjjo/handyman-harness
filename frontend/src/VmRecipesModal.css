@@ -1,0 +1,112 @@
+/* The recipe **form** (`VmRecipesModal.jsx`): the editor for one recipe, or a blank one for a new
+   recipe, with the architecture picked from what this host's QEMU can run.
+   There is no list here — every recipe, and the toolbar that adds, edits and removes one, is the
+   Virtual machines tab's (`VmPanel.jsx`) — so nothing below styles a row or a selection. */
+
+.modal-overlay--vm-recipes {
+  z-index: 62;
+}
+
+.vm-recipes__scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.modal--vm-recipes {
+  position: relative;
+  width: min(68rem, 94vw);
+  max-height: 92vh;
+}
+
+.vm-recipes__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-height: 0;
+  /* The form scrolls when the viewport is short: it is the only thing in the dialog. */
+  overflow: auto;
+}
+
+/* The form is the only thing in a 68rem-wide dialog: a grid that fills it, so a recipe's numbers pair
+   up instead of stacking in one column with two thirds of the dialog empty. One column while the
+   window is narrow — a phone held the wrong way — and as many as fit (two at 640px, more on a wide
+   desktop) once there is room (`specs/virtual-machine-front-end.md` → *The dialog that edits a
+   recipe*). */
+.vm-recipes__form {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: end;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg-code);
+}
+
+@media (min-width: 40rem) {
+  .vm-recipes__form {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+}
+
+.vm-recipes__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+
+/* Prose about the whole recipe (*Summary*, *Notes*): it takes the row rather than a column. */
+.vm-recipes__field--wide {
+  grid-column: 1 / -1;
+}
+
+.vm-recipes__field input,
+.vm-recipes__field select {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.4rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+/* The form's own two exits: *Cancel* discards what has been typed (the form goes back to what it
+   opened with), *Save* writes it. The dialog's × is the third one, and it closes. */
+.vm-recipes__actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.vm-recipes__cancel {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.4rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.vm-recipes__save {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.4rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+/* What a save said, in the backend's own terms ("Saved Debian 13 netinst."). */
+.vm-recipes__notice {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+}

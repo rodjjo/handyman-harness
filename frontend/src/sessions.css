@@ -1,0 +1,3714 @@
+/* Layout: left sessions panel, middle conversation, right notebook. */
+.layout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.layout__left {
+  display: flex;
+  flex-shrink: 0;
+  height: 100%;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  min-height: 0;
+}
+
+.layout__center {
+  display: flex;
+  /* The center is a column: the (content-height) goals strip on top, the
+     conversation filling the rest. A row here made the conversation share width
+     with the content-sized goals panel, so its size moved with the goals text. */
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+.layout__right {
+  display: flex;
+  flex-shrink: 0;
+  /* Width is driven by the inline style from App.jsx (the right-panel resize),
+     so this column stays glued to the right edge and can be dragged. */
+  height: 100%;
+  border-left: 1px solid var(--border);
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Vertical drag divider between the left column and the conversation. */
+.layout__divider {
+  flex-shrink: 0;
+  width: 4px;
+  cursor: col-resize;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.layout__divider:hover {
+  background: var(--bg-hover-strong);
+}
+
+/* --- sessions panel ------------------------------------------------------- */
+.sessions-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-panel);
+}
+
+.sessions-panel__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* The app brand: the panel that owns navigation, not the transcript. */
+/* The app brand: the mark and the name on one line, sized by the mark. */
+.sessions-panel__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.sessions-panel__brand-name {
+  /* Long name, narrow panel: let it shrink rather than push the layout. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  flex: none;
+  border-radius: 0.35rem;
+}
+
+.sessions-panel__title {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.sessions-panel__toprow {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.sessions-panel__search {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.sessions-panel__search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.sessions-panel__new {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.sessions-panel__new:hover {
+  background: var(--bg-hover);
+}
+
+.sessions-panel__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.sessions-panel__empty,
+.workspace__empty {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin: 0.5rem 0.25rem;
+}
+
+/* What the last session action had to say (a compaction accepted, or the server's refusal), just
+   under the panel's header and above the rows it is about. */
+.sessions-panel__notice {
+  margin: 0.35rem 0.5rem 0;
+  padding: 0.35rem 0.45rem;
+  border-radius: 0.4rem;
+  background: var(--bg-well);
+  border: 1px solid var(--border-soft);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.workspace {
+  margin-bottom: 0.15rem;
+}
+
+.workspace__header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.25rem;
+  border-radius: 0.45rem;
+}
+.workspace__header:hover {
+  background: var(--bg-elevated);
+}
+
+.workspace__chevron {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.7rem;
+}
+
+.workspace__name {
+  flex-shrink: 0;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: left;
+  padding: 0.1rem 0.25rem;
+}
+
+.workspace__rename {
+  flex: 1;
+  min-width: 0;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--accent);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.workspace__spacer {
+  flex: 1;
+}
+
+/* The workspace-level marker of the full-access mode: a short chip in the row, the same shape as the
+   container/VM affordances, in the danger tone — the sidebar is where an operator scans for the
+   workspace they are about to open (`specs/full-access-specs.md` §5.3). */
+.workspace__full-access {
+  flex-shrink: 0;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--danger-strong);
+  border-radius: 999px;
+  color: var(--danger-strong);
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.workspace__sessions {
+  padding: 0.1rem 0 0.1rem 1.25rem;
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+.session:hover {
+  background: var(--bg-elevated);
+  cursor: pointer;
+}
+
+/* The selected session is highlighted so the user sees which conversation is
+   open in the center panel (clicking a row selects it). */
+.session.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.session.is-active .session__dot {
+  /* The row's own foreground, which is `--on-accent`: `#fff` here was the accent's text colour
+     written out, and a theme whose accent is light (Nord's frost) needs the dot dark instead. */
+  background: currentColor;
+}
+.session.is-active .session__menu,
+.session.is-active .workspace__menu {
+  color: var(--accent-soft-fg);
+}
+
+.session__dot {
+  flex-shrink: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #71717a;
+}
+
+/* A session with a turn open **fades**: the operator asked to be able to see from the list alone
+   which sessions are running, and which workspace holds one. The pulse is the row's own background,
+   so nothing moves and no row reflows, and it is slow enough to read through — a working session is
+   not an alarm. `sending` is the flag the conversation's snapshot already carries, so the list and
+   the conversation's own "working…" cannot disagree about what running means. */
+@keyframes session-working {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  50% {
+    background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+
+/* The selected row's own background *is* the accent, so a tint over it would be invisible: its pulse
+   breathes between the accent and a lighter accent instead. */
+@keyframes session-working-active {
+  0%,
+  100% {
+    background-color: var(--accent);
+  }
+  50% {
+    background-color: color-mix(in srgb, var(--accent) 78%, var(--on-accent));
+  }
+}
+
+.session.is-working {
+  animation: session-working 2.4s ease-in-out infinite;
+}
+.session.is-working.is-active {
+  animation-name: session-working-active;
+}
+
+/* The workspace that holds a working session is marked the same way, one level up, so a **collapsed**
+   folder still says that something inside it is running. */
+.workspace.is-working > .workspace__header {
+  animation: session-working 2.4s ease-in-out infinite;
+}
+
+/* Motion is a preference. The mark is *information*, so it stays — as a steady tint rather than a
+   pulse, which is the same answer the reduced-motion reader asked for. */
+@media (prefers-reduced-motion: reduce) {
+  .session.is-working,
+  .session.is-working.is-active,
+  .workspace.is-working > .workspace__header {
+    animation: none;
+  }
+  .session.is-working,
+  .workspace.is-working > .workspace__header {
+    background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .session.is-working.is-active {
+    background-color: color-mix(in srgb, var(--accent) 78%, var(--on-accent));
+  }
+}
+
+.session__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The in-place rename field for a session row (same shape as the workspace one). */
+.session__rename {
+  flex: 1;
+  min-width: 0;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--accent);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.session__spacer {
+  flex: 1;
+}
+
+.session__menu,
+.workspace__menu {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.25rem;
+  border-radius: 0.3rem;
+}
+.session__menu:hover,
+.workspace__menu:hover {
+  background: var(--bg-hover-strong);
+  color: var(--text);
+}
+
+.workspace__add-session {
+  display: block;
+  width: 100%;
+  margin-top: 0.15rem;
+  padding: 0.25rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-align: left;
+}
+.workspace__add-session:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.workspace__session-draft {
+  flex: 1;
+  min-width: 0;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--accent);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+/* context menu */
+.menu {
+  position: absolute;
+  z-index: 20;
+  min-width: 8rem;
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+}
+.menu__item {
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.menu__item:hover {
+  background: var(--bg-hover);
+}
+.menu__item--danger {
+  color: var(--danger);
+}
+/* An action that cannot run right now (a session that is working, or one with nothing to compress):
+   drawn dimmed with the reason in its `title`, and inert — clicking it leaves the menu open. */
+.menu__item--disabled,
+.menu__item--disabled:hover {
+  color: var(--text-dim);
+  background: none;
+  cursor: not-allowed;
+}
+
+.sessions-panel__footer {
+  padding: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+.sessions-panel__settings {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.sessions-panel__settings:hover {
+  color: var(--text);
+}
+
+/* --- conversation panel --------------------------------------------------- */
+.conversation-panel {
+  display: flex;
+  flex-direction: column;
+  /* Fill the center column below the goals strip, so the panel is sized by the
+     window and never by how much conversation text has arrived. */
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.conversation-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* The session's **desktop**: one small button beside the connection state. It was a tab of the
+   right-hand notebook — a pane and a paragraph of explanation for one control — and the session it
+   belongs to is the one this header names. Quiet until a screen is up, tinted while one is. */
+.conversation-panel__desktop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.conversation-panel__desktop:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.conversation-panel__desktop--on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.conversation-panel__desktop:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* What replaces that button in a **full-access** workspace: the same place in the header, the danger
+   tone of a destructive action, and no cursor — it is a label, not a control
+   (`specs/full-access-specs.md` §5.2). */
+.conversation-panel__full-access {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--danger-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger-bg) 18%, transparent);
+  color: var(--danger-strong);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* The session name and the workspace directory share one line: `session| /path`.
+   Both ends ellipsize (the path usually needs it), and the status stays pinned to
+   the right. */
+.conversation-panel__title {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.conversation-panel__name {
+  flex: 0 1 auto;
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-panel__path {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-panel__status {
+  font-size: 0.8rem;
+  color: var(--ok);
+}
+.conversation-panel__status--idle,
+.conversation-panel__status--connecting {
+  color: var(--warn);
+}
+.conversation-panel__status--online {
+  color: var(--ok);
+}
+.conversation-panel__status--disconnected,
+.conversation-panel__status--error {
+  color: var(--danger);
+}
+
+/* The conversation column splits into two stacked regions: the message body on
+   top (fills the remaining height and scrolls independently) and the fixed
+   input + status band at the very bottom. Making the body a flex column is what
+   keeps the input pinned to the bottom even for an empty conversation — the
+   layout does not reflow based on how many messages are shown. */
+.console-panel__body,
+.conversation-panel__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* `Chat` is a flex column (messages scroll, form pinned to its bottom via
+   margin-top:auto); it must fill the body so that bottom is the body's bottom.
+   The legacy `max-width`/centering from `App.css` (a single-panel chat) is
+   lifted so the conversation and the input span the full center-column width. */
+.conversation-panel__body > .chat {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  box-sizing: border-box;
+}
+
+/* The transcript breaks **out** of the column's own inline padding: the conversation's shades run to
+   the panel's edges (see `.msg--turn-*`), while the reading column keeps the width and the text keeps
+   the inset it had — the rows carry it. The list's bottom margin stays inside, so the composer does
+   not move. */
+.conversation-panel__body > .chat > .chat__messages {
+  margin-inline: -1rem;
+  /* A stretched flex item keeps the container's content width and only shifts by a negative margin,
+     so the width is spelled out: the list's own box becomes the panel's own box. */
+  width: calc(100% + 2rem);
+  /* The generic `max-width: 100%` on a scroll region would clamp that breakout back to the column. */
+  max-width: none;
+}
+
+
+/* The "deep diving…" strip: the turn is open and the provider has sent nothing for a moment.
+   It sits where the next conversation row will land, above the composer. (The tokens that *are*
+   being written — a call's arguments, a compaction checkpoint — have their own view just above it;
+   see `.chat__composing`.) */
+.chat__deep-diving {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-top: 1px dashed var(--border-soft);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.chat__deep-diving-dots {
+  display: inline-flex;
+  gap: 0.18rem;
+}
+.chat__deep-diving-dots i {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--accent, #4f9cf9);
+  animation: harness-pulse 1.1s ease-in-out infinite;
+}
+.chat__deep-diving-dots i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.chat__deep-diving-dots i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+.chat__deep-diving-label {
+  font-weight: 600;
+  color: var(--text);
+}
+.chat__deep-diving-detail {
+  color: var(--text-dim);
+}
+
+@keyframes harness-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* The composing view, inline at the bottom of the conversation (above the "deep diving…" strip and
+   the composer): the argument text of each call still being written, and the checkpoint a
+   compaction pass is writing. It renders nothing at all when there is nothing to watch, so an idle
+   conversation has no gap where the composer should be. */
+.chat__composing {
+  flex: 0 0 auto;
+  /* Bounded, so a 15rem argument body cannot push the composer off screen; the calls inside
+     scroll in their own boxes (see `.composing__body`). */
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.composing__calls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0.35rem;
+}
+.composing__call {
+  border: 1px solid var(--border-soft);
+  border-radius: 0.5rem;
+  background: var(--bg-well);
+  overflow: hidden;
+}
+.composing__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.composing__name {
+  font-weight: 600;
+  color: var(--text);
+}
+/* A composing panel is **foldable** (see `FoldRail.jsx`): folded it is one summary line — caret,
+   name, how much has streamed, and the newest characters of what is being written (`.fold-tail`)
+   — so a long call costs the transcript one line instead of a box. The header's own look, with the
+   caret and label the other folds use. */
+.composing__summary {
+  justify-content: flex-start;
+  /* One line, always: this *is* the folded view. (The tool rows' summary may wrap, because it
+     lists several outcomes; here wrapping would defeat the point of folding.) */
+  flex-wrap: nowrap;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+/* The name and the count keep their width; the **preview** is what gives way. A zero flex basis
+   means the tail takes only the space left over and yields first when there is none, so a narrow
+   window clips the preview rather than eating the tool's name (`write` became `w…` when the two
+   shared the squeeze). The ellipsis stays as the last resort, for a name too long for the row. */
+.composing__summary .composing__name,
+.composing__summary .composing__count {
+  flex: 0 0 auto;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.composing__summary .composing__tail {
+  /* Overrides the shared `.fold-tail`'s `1 1 auto`: the preview grows into the leftovers and
+     shrinks before the label does. */
+  flex: 1 1 0;
+}
+/* Folded there is no body under it, so the header's rule would be a line under nothing. */
+details[open] > .composing__summary {
+  border-bottom: 1px solid var(--border-soft);
+}
+.composing__tail {
+  color: var(--text-dim);
+}
+/* Opening the fold shows the text itself, so the preview goes (exactly as the thinking row's). */
+details[open] > .composing__summary .composing__tail {
+  display: none;
+}
+.composing__body {
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  max-height: 15rem;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--text-muted);
+}
+
+/* The compaction panel: the harness's own context rewrite. Tinted while the pass is live, so it
+   reads as "work in progress" rather than as another finished call. */
+.composing__call--compaction {
+  border-color: var(--warn, #e0a458);
+}
+.composing__call--compaction.composing__call--live {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn, #e0a458) 45%, transparent);
+}
+/* The retry wait: the provider could not be reached and the harness is following its schedule
+   (5 s, 10 s, 20 s, then a minute each time). The danger tint, because this is the panel that says
+   why a turn is producing nothing — and it disappears the moment the provider answers. */
+.composing__call--retry {
+  border-color: var(--danger-strong);
+}
+.composing__call--retry .composing__name {
+  color: var(--danger-strong);
+}
+.composing__body--thinking {
+  color: var(--text-dim);
+  font-style: italic;
+}
+.composing__note {
+  margin: 0;
+  padding: 0.4rem 0.6rem 0;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+/* The live tokens-per-second read-out: tabular figures, so a changing number does not make the
+   rest of the status bar jitter as it ticks. */
+.conversation-panel__rate {
+  font-variant-numeric: tabular-nums;
+}
+
+.conversation-panel__statusbar {
+  padding: 0.35rem 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+/* The whole-session usage flags context pressure (>= the 0.80 compaction
+   threshold) so the user sees it before compaction fires. */
+.conversation-panel__statusbar--over {
+  color: var(--danger);
+}
+
+.conversation-panel__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 0.5rem;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 2rem;
+}
+.conversation-panel__empty-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* No session selected: the panel is present but disabled — dimmed and inert until
+   the user picks (or creates) a session. */
+.conversation-panel--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.conversation-panel--disabled .conversation-panel__empty-title {
+  color: var(--text-muted);
+}
+.conversation-panel__badge {
+  margin-top: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+/* model select */
+.model-select {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.model-select__label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.model-select__input {
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+}
+.model-select__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* --- notebook ------------------------------------------------------------- */
+.notebook {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-panel);
+}
+.notebook__header {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.notebook__body {
+  flex: 1;
+  /* The flexbox trap that made a long tab unreadable: a flex item's default
+     `min-height: auto` refuses to shrink below its content, so this box grew to fit
+     the whole panel (12 MCP servers ≈ 2 900 px inside an 800 px viewport) and the
+     inner scroll container was never height-constrained — nothing to scroll, and the
+     page itself cannot scroll (`body { overflow: hidden }`), so the bottom of the
+     list was simply cropped. `min-height: 0` lets it take the space it is given, and
+     `overflow: hidden` makes *this* box the boundary the panel scrolls inside. */
+  min-height: 0;
+  overflow: hidden;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.notebook__empty {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* The notebook footer holds the app-wide (browser-local) preferences, currently
+   the theme combobox at the very bottom of the panel. */
+.notebook__footer {
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.theme-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.theme-select__label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.theme-select__input {
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+}
+.theme-select__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* --- workspace modal ------------------------------------------------------ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--scrim);
+}
+.modal {
+  width: min(28rem, 90vw);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.75rem;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+/* The injected-frame dialog (the workspace instructions, the system prompt): wider than the other
+   modals because the frame is code-like prose, and its body scrolls — a system prompt is routinely
+   thousands of characters. */
+.modal--frame {
+  width: min(48rem, 92vw);
+  height: min(80vh, 44rem);
+}
+.modal--frame .modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.frame-modal__detail {
+  margin: 0 0 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.frame-modal__text {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0.6rem 0.7rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg-code);
+  color: var(--text-soft);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* The MCP tab of the settings modal: the panel brings its own toolbar, list and modals, so the
+   body is just the scrolling frame around it. */
+.modal__body--mcp {
+  padding: 0.75rem 1rem 1rem;
+}
+
+/* The settings modal (paths, models, the system prompt, MCP) has five tabs with different content
+   heights. A stable height keeps the dialog from resizing when switching tabs — the header, tab strip
+   and footer stay pinned and the active tab's body fills the rest, scrolling only when the viewport is
+   short — and it is **wide**, because its tabs are forms of several fields each: at 30rem they were one
+   narrow column with every value truncated, and the operator asked for the room to lay them out in
+   **three columns** (`.settings__grid`). */
+.modal--settings {
+  width: min(56rem, 94vw);
+  height: min(80vh, 44rem);
+}
+.modal--settings .modal__header,
+.modal--settings .modal__tabs,
+.modal--settings .modal__footer {
+  flex: 0 0 auto;
+}
+.modal--settings .modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.modal__title {
+  margin: 0;
+  font-size: 1rem;
+}
+/* The settings modal's tab strip (Models | Path restrictions). */
+.modal__tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.modal__tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  padding: 0.5rem 0.25rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.modal__tab:hover {
+  color: var(--text);
+}
+.modal__tab--active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+/* One tab's fields, as a **three-column grid**: a field is one cell (`.settings__field`), and anything
+   else — an intro paragraph, a list, a long textarea, an error — takes the whole row, so the reading
+   order stays the order the tab was written in while the fields use the width the dialog now has. The
+   `--pair` variant is for a tab of two large editors side by side (the blocked and allowed paths). */
+/* Scoped to the dialog: the base `.modal__body` rule is a flex column and appears later in this file,
+   so an equal-specificity `.settings__grid` would lose to it and every field would stack in one narrow
+   column — measured live, which is how this was caught. */
+.modal--settings .modal__body.settings__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: start;
+}
+.modal--settings .modal__body.settings__grid--pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.modal--settings .settings__grid > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.modal--settings .settings__grid > .settings__field {
+  grid-column: auto;
+}
+/* A field that wants more than a third: a URL, a model id, a path list. */
+.modal--settings .settings__grid > .settings__field--wide {
+  grid-column: span 2;
+}
+/* A field that is the whole point of its tab: the system prompt takes every column. */
+.modal--settings .settings__grid > .settings__field--full {
+  grid-column: 1 / -1;
+}
+.settings__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.settings__field > .modal__input,
+.settings__field > textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+/* A window too narrow for three columns of fields: one column, like every other dialog. */
+@media (max-width: 46rem) {
+  .modal--settings .modal__body.settings__grid,
+  .modal--settings .modal__body.settings__grid--pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .modal--settings .settings__grid > .settings__field--wide {
+    grid-column: auto;
+  }
+}
+
+/* System prompt tab. */
+.system-prompt__intro {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.system-prompt__intro code {
+  font-size: 0.75rem;
+}
+.system-prompt__textarea {
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  min-height: 12rem;
+}
+.system-prompt__hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+.system-prompt__saved {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ok, var(--accent));
+}
+/* Path restrictions tab. */
+.path-restrictions__intro {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.path-restrictions__textarea {
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.path-restrictions__note {
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--bg-well);
+  border: 1px solid var(--border-soft);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.path-restrictions__system,
+.path-restrictions__effective,
+.path-restrictions__listing {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+  word-break: break-all;
+}
+.path-restrictions__system code,
+.path-restrictions__effective code,
+.path-restrictions__listing code {
+  color: var(--text-muted);
+}
+.modal__close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal__body {
+  padding: 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.modal__label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.modal__input {
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+}
+.modal__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.modal__input--grow {
+  flex: 1;
+}
+.modal__browse {
+  display: flex;
+  gap: 0.4rem;
+}
+.modal__go {
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-hover);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.modal__entries {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+/* What the list below is: a directory's contents, or the completions of a half-typed name. */
+.modal__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.modal__hint code {
+  font-size: 0.72rem;
+  color: var(--text);
+}
+/* The typed path is not a directory (yet): the picker will offer to create it. */
+.modal__note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.modal__note code {
+  font-size: 0.72rem;
+  color: var(--text);
+}
+.modal__empty {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.modal__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.modal__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.modal__item:hover {
+  background: var(--bg-hover);
+}
+.modal__item--dir {
+  font-weight: 600;
+}
+.modal__icon {
+  width: 1.1rem;
+  text-align: center;
+}
+.modal__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--border);
+}
+.modal__cancel {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.modal__create {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.modal__create:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- model settings modal (per-model context size + vision) ---------------- */
+.modal__check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.modal__error {
+  margin: 0.6rem 0 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+.model-settings__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+/* The Providers tab's prose: what a provider is, and the `${VAR}` rule for its key. The hint sits
+   under the key field it explains, so the refusal to store a literal secret is read before it is
+   typed. */
+.provider-settings__intro {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.provider-settings__hint {
+  margin: 0.15rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.provider-settings__intro code,
+.provider-settings__hint code {
+  font-size: 0.7rem;
+}
+
+/* A `<select>` dressed as the modal's inputs (the model picker in the Models tab). */
+select.modal__input {
+  appearance: none;
+  cursor: pointer;
+}
+.model-settings__refresh {
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.model-settings__refresh:hover {
+  color: var(--text);
+}
+.model-settings__list {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.model-settings__item + .model-settings__item {
+  border-top: 1px solid var(--border);
+}
+.model-settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.model-settings__row:hover {
+  background: var(--bg-hover);
+}
+.model-settings__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.model-settings__meta {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* --- workspace info modal (read-only) -------------------------------------- */
+.workspace-info {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+/* --- the workspace settings dialog (identity, the session screen, and what it may use) --- */
+/* Wider than the default modal, and **three columns**: the dialog was a tall stack whose own body
+   scrolled and cropped the controls at the bottom (`specs/virtual-machine-front-end.md`).
+
+   It also has **one size whichever tab is showing**, and one scroll region: the environment table can
+   be long, the settings grid is short, and a dialog that resizes under the cursor when the operator
+   switches tabs moves the button they were about to press. So the header, the tab strip and the footer
+   are pinned (`flex: 0 0 auto`) and the body between them takes the rest, scrolling when its content is
+   taller than that. The operator's words: *"when I alternate tabs, the modal dialog is not suppose to
+   resize, variables are suppose to be scrollable inside a region while the buttons to save and cancel
+   are outside the scroll region and fixed"*. */
+.modal--workspace-settings {
+  width: min(56rem, 94vw);
+  height: min(80vh, 44rem);
+}
+.modal--workspace-settings .modal__header,
+.modal--workspace-settings .workspace-settings__tabs,
+.modal--workspace-settings .modal__footer {
+  flex: 0 0 auto;
+}
+.modal--workspace-settings .modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* The Settings tab is **two columns, by subject**: the workspace itself (its name, the full-access
+   mode, its screen) and what it may use (the GPU, machines, containers, the image store). Three columns
+   split the tab by kind of thing rather than by how much of it there is — the name sat alone in the
+   first while every switch an operator came to change stacked up in the third — and it wrote every hint
+   at a third of the dialog's width, which is how a two-line sentence became five. */
+.workspace-settings__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+/* The dialog's two tabs: its settings, and the environment its commands run with. The strip is what
+   gives the environment table the dialog's whole width instead of a fourth column. */
+.workspace-settings__tabs {
+  display: flex;
+  gap: 0.35rem;
+  /* Pinned above the scroll region: the padding lines the strip up with the body's own, and there is
+     no margin to add to the dialog's height. */
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.workspace-settings__tab {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.workspace-settings__tab--on {
+  border-color: var(--border);
+  background: var(--bg-panel);
+  color: var(--text);
+  margin-bottom: -1px;
+}
+/* The body is the scroll region; the tab's content is its only child besides the error line. */
+.workspace-settings__form {
+  padding-top: 1rem;
+}
+/* The variables table: one row per variable, the name narrow and the value taking the room. */
+.workspace-settings__env-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+.workspace-settings__env-title {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* The tab's head: the title on the left, the mask toggle and *Add variable* together on the right. */
+.workspace-settings__env-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* The shared toggle's top margin is for the settings columns; here it sits in a row. */
+.workspace-settings__env-mask {
+  margin-top: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.workspace-settings__env-add,
+.workspace-settings__env-remove {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.workspace-settings__env-remove {
+  padding: 0.25rem 0.5rem;
+  line-height: 1;
+}
+.workspace-settings__env-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.workspace-settings__env-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr) auto;
+  gap: 0.4rem;
+}
+.workspace-settings__env-name,
+.workspace-settings__env-value {
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--input-bg, transparent);
+  color: inherit;
+  font: inherit;
+}
+.workspace-settings__env-name {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.workspace-settings__env-empty {
+  margin: 0.5rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+/* One column narrower than a phone: stack them, because three columns of text at 360px is a
+   paragraph per word. */
+@media (max-width: 46rem) {
+  .workspace-settings__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.workspace-settings__column {
+  min-width: 0;
+}
+/* The groups inside a column (the name, the mode, the screen / each switch family): one subject, one
+   block, with the space between blocks coming from here rather than from each control's own margin. */
+.workspace-settings__group + .workspace-settings__group {
+  margin-top: 1.5rem;
+}
+/* The first control of a column has nothing above it: the two columns start on the same line. */
+.workspace-settings__column > .workspace-settings__group:first-child > .workspace-settings__toggle:first-child {
+  margin-top: 0;
+}
+.workspace-settings__label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.workspace-settings__name {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--input-bg, transparent);
+  color: inherit;
+  font: inherit;
+}
+.workspace-settings__resolution {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--input-bg, transparent);
+  color: inherit;
+  font: inherit;
+}
+.workspace-settings__resolution:disabled {
+  opacity: 0.55;
+}
+/* The full-access combobox, while the mode is on: the danger tone the header label carries, so the
+   place the operator turned it on looks like the place that says it is on. */
+.workspace-settings__full-access--on {
+  border-color: var(--danger-strong);
+  color: var(--danger-strong);
+  font-weight: 600;
+}
+.workspace-settings__full-access-note {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--danger-strong);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--danger-bg) 18%, transparent);
+  color: var(--danger-strong);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.workspace-settings__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  cursor: pointer;
+}
+/* The image table: the store's catalogue, one row per image, ticked or not.
+   The **list scrolls**, the way the environment table does: a store with forty images must not make the
+   dialog grow, and the head stays in place while the body scrolls under it. */
+.workspace-settings__images {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.workspace-settings__images-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+}
+
+.workspace-settings__images-title {
+  font-weight: 600;
+}
+
+.workspace-settings__images-count {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.workspace-settings__images-scroll {
+  flex: 1 1 auto;
+  min-height: 12rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.workspace-settings__images-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.workspace-settings__images-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  font-weight: 600;
+  padding: 0.35rem 0.5rem;
+  background: var(--bg-elevated, var(--bg));
+  border-bottom: 1px solid var(--border);
+}
+
+.workspace-settings__images-table td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--border-subtle, var(--border));
+  vertical-align: middle;
+}
+
+.workspace-settings__images-table tr.is-allowed {
+  background: rgba(0, 158, 77, 0.06);
+}
+
+.workspace-settings__images-check {
+  width: 2rem;
+  text-align: center;
+}
+
+.workspace-settings__images-name {
+  display: block;
+}
+
+.workspace-settings__images-tags {
+  display: block;
+  font-size: 0.74rem;
+  opacity: 0.7;
+}
+
+.workspace-settings__images-digest,
+.workspace-settings__images-size,
+.workspace-settings__images-platform,
+.workspace-settings__images-rule {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.workspace-settings__images-other {
+  flex: 0 0 auto;
+}
+
+/* The two "how you connect a client" blocks (specs/feature-sandboxed-containers.md §6.1): the
+   workspace's own socket, and the deployment's admin port. A quiet card, because both are reference
+   for the operator rather than something to fill in. */
+.workspace-settings__connect {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-sunken, rgba(127, 127, 127, 0.06));
+}
+.workspace-settings__connect .workspace-settings__hint:first-child {
+  margin-top: 0;
+}
+/* The line to paste: monospace, selectable, and it wraps rather than hiding its tail — the paths in it
+   are long, and the operator has to be able to copy them whole. */
+.workspace-settings__command {
+  margin: 0.4rem 0 0;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface, rgba(0, 0, 0, 0.12));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
+
+/* The old free-text list is gone (the table replaced it), and the rule it left behind. */
+.workspace-settings__images-rule-old {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: inherit;
+  resize: vertical;
+}
+
+.workspace-settings__hint {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.workspace-settings__hint code {
+  font-size: 0.75rem;
+}
+.workspace-settings__error {
+  margin: 0.75rem 0 0;
+  color: var(--danger, #d05a5a);
+  font-size: 0.85rem;
+}
+
+.workspace-info__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.workspace-info__label {
+  flex: 0 0 5.5rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.workspace-info__value {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  /* The path and id are long: wrap them rather than widening the modal. */
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* --- autonomous goals (GoalPanel) ------------------------------------------ */
+/* Stacked above the conversation in the center column. The panel is thin and
+ * self-contained; its only job is to show the session's goals and let the caller
+ * drive them through the /api/goals REST surface.
+ */
+
+/* --- active-goal bar (a compact strip above the composer) ------------------ */
+.goalbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.5rem;
+  background: var(--bg-goalbar);
+  font-size: 0.82rem;
+}
+
+/* Inside the composer the goal strip is the box's *header band*: flush with the
+   edges (no margin, no radius of its own) and separated from the editor only by a
+   hairline, so the strip and the input read as one component. */
+.chat__composer .goalbar {
+  margin: 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0.35rem 0.6rem;
+}
+
+/* --- agent task list (todo_write) ------------------------------------------ */
+/* Read-only, and the composer's *top* band: flush with the box, separated from the
+   goal strip below it by a hairline. The composer is pinned to the bottom, so a list
+   that grows pushes the whole box upward. */
+.todopanel {
+  border-bottom: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.todopanel__summary {
+  padding: 0.35rem 0.6rem;
+  color: var(--text-muted);
+  list-style: none;
+}
+
+.todopanel__title {
+  flex: 0 0 auto;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+}
+
+.todopanel__progress {
+  flex: 0 0 auto;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The band pushes its right-hand details to the far edge, so the summary reads
+   "Tasks 2/4 … 1 in progress". */
+.todopanel__active {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todopanel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.6rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  /* A long plan stays usable: the list scrolls inside the composer instead of
+     swallowing the conversation. */
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.todopanel__item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.todopanel__glyph {
+  flex: 0 0 auto;
+  width: 0.8rem;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.todopanel__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.todopanel__status {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+}
+
+.todopanel__item--in_progress .todopanel__glyph,
+.todopanel__item--in_progress .todopanel__content {
+  color: var(--accent);
+}
+
+.todopanel__item--completed .todopanel__glyph {
+  color: var(--ok);
+}
+
+.todopanel__item--completed .todopanel__content {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+.goalbar__objective {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-soft);
+}
+.goalbar__none {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-dim);
+}
+.goalbar__manage {
+  flex-shrink: 0;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-well);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.goalbar__manage:hover {
+  background: var(--bg-hover);
+}
+
+/* One-click start for a goal that is waiting to run (a user-added goal starts
+   Paused): the bar's primary action, next to the modal opener. */
+.goalbar__action {
+  flex-shrink: 0;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.goalbar__action:hover {
+  background: var(--accent-hover);
+}
+
+/* Why a goal action did not happen, in the server's own words (a resume with no model to run on).
+   The bar is one line, so the sentence is truncated and its `title` carries the whole of it; the
+   modal shows it in full (`.goals__notice`). */
+.goalbar__notice {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--danger-soft);
+}
+
+/* --- goals modal (manage every goal for the session) ----------------------- */
+.goals-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.goals-modal__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+.goals-modal__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: min(40rem, 100%);
+  max-height: min(80vh, 40rem);
+  overflow-y: auto;
+  padding: 1rem 1.1rem 1.2rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.6rem;
+  background: var(--bg-goalbar);
+  box-shadow: var(--shadow-lg);
+}
+.goals-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.goals-modal__close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0 0.25rem;
+  cursor: pointer;
+}
+.goals-modal__close:hover {
+  color: var(--text);
+}
+.goals__header {
+  margin-bottom: 0.5rem;
+}
+.goals__title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0;
+}
+.goals__create {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.goals__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-well);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.goals__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.goals__create-btn {
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.45rem;
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.goals__create-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* Bulk lifecycle row: one action for every goal of the session. */
+.goals__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+.goals__bulk .goals__btn {
+  flex: 1 1 auto;
+}
+.goals__bulk .goals__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.goals__empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+.goals__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.goals__item {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.55rem;
+  background: var(--bg-well);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.goals__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.goals__phase {
+  flex: none;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  color: var(--text-soft);
+  background: var(--bg-hover-strong);
+}
+.goals__phase--active { background: #14532d; color: #86efac; }
+.goals__phase--paused { background: #713f12; color: #fde68a; }
+.goals__phase--blocked { background: var(--danger-bg); color: var(--danger-soft); }
+.goals__phase--complete { background: #1e3a8a; color: var(--link); }
+.goals__objective {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Whose goal it is: quiet next to the phase, because it is a fact about the goal rather than a
+   state of it — but the fact that decides what happens when the operator activates one of theirs. */
+.goals__origin {
+  flex: none;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  color: var(--text-dim);
+}
+.goals__blocker {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--danger-soft);
+}
+/* A refused goal action, in full, where the button that asked for it lives. */
+.goals__notice {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  color: var(--danger-soft);
+}
+.goals__meta {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+.goals__actions {
+  display: flex;
+  gap: 0.4rem;
+}
+.goals__btn {
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-button);
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.goals__btn:hover {
+  border-color: var(--border-hover);
+}
+.goals__btn--danger {
+  border-color: var(--danger-strong);
+  color: var(--danger-soft);
+}
+.goals__btn--danger:hover {
+  border-color: var(--danger-strong);
+}
+
+
+/* --- background jobs (`bash(run_in_background: true)`) ---------------------- */
+/* The composer's second band, under the task list: the jobs the agent left running,
+   with their status and an inline output tail. Unlike the task list this band is
+   *interactive* — a running job can be stopped from here. */
+.jobspanel {
+  border-bottom: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.jobspanel__summary {
+  padding: 0.35rem 0.6rem;
+  color: var(--text-muted);
+  list-style: none;
+}
+
+.jobspanel__title {
+  flex: 0 0 auto;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+}
+
+.jobspanel__count {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.jobspanel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.6rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.jobspanel__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.jobspanel__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.jobspanel__id {
+  flex: 0 0 auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  color: var(--text-soft);
+}
+
+/* The command is the row's main text (what the user is deciding to stop), kept to one
+   ellipsised line; the fold below shows it whole. */
+.jobspanel__command {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  color: var(--text);
+}
+
+/* The model's description, dimmed under the command. */
+.jobspanel__label {
+  margin-left: 0.6rem;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jobspanel__command-fold {
+  margin-left: 0.6rem;
+}
+
+.jobspanel__command-summary {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+/* The whole command: wrapped and scrollable, so a long or multi-line one stays
+   readable without stretching the band. */
+.jobspanel__command-full {
+  margin: 0.2rem 0 0.3rem;
+  padding: 0.35rem 0.5rem;
+  max-height: 8rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--bg-code);
+  color: var(--text-soft);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.jobspanel__status {
+  flex: 0 0 auto;
+  color: var(--text-dim);
+}
+
+/* A running job is the only one that asks for attention. */
+.jobspanel__status--running,
+.jobspanel__status--stopping {
+  color: var(--accent);
+}
+
+.jobspanel__status--failed {
+  color: var(--danger);
+}
+
+.jobspanel__status--completed {
+  color: var(--ok);
+}
+
+.jobspanel__stop {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--danger-strong);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--danger-strong);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.jobspanel__stop:hover {
+  background: var(--danger-hover);
+}
+
+.jobspanel__output-fold {
+  margin-left: 0.6rem;
+}
+
+.jobspanel__output-summary {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.jobspanel__output {
+  margin: 0.2rem 0 0.3rem;
+  padding: 0.35rem 0.5rem;
+  max-height: 10rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--bg-code);
+  color: var(--text-soft);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* --- the one confirmation modal --------------------------------------------- */
+/* Sits above every other overlay (the goals modal is z-index 50), because a
+   confirmation can be opened from inside another dialog. */
+.modal-overlay--confirm {
+  z-index: 60;
+}
+
+.confirm__scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.modal--confirm {
+  position: relative;
+  width: min(26rem, 92vw);
+}
+
+/* The destructive answer is red: a remove/stop reads as one at a glance. */
+.modal--confirm-danger .modal__title {
+  color: var(--danger-strong);
+}
+
+.confirm__message {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/* The value the confirmation is about (a job's command, say). Folded into a scroll
+   box so long or multi-line content stays readable and the dialog keeps its size. */
+.confirm__detail {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.6rem;
+  max-height: 9rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg-code);
+  color: var(--text-soft);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.confirm__cancel,
+.confirm__accept {
+  padding: 0.38rem 0.9rem;
+  border-radius: 0.55rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm__cancel {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+.confirm__cancel:hover {
+  border-color: var(--accent);
+}
+
+.confirm__accept {
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.confirm__accept:hover {
+  background: var(--accent-hover);
+}
+
+.confirm__accept--danger {
+  background: var(--danger-strong);
+  color: #fff;
+}
+
+.confirm__accept--danger:hover {
+  background: var(--danger);
+}
+
+/* --- notebook tabs + the desktop view --------------------------------------- */
+.notebook__tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.notebook__tab {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.notebook__tab:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-panel);
+}
+
+.notebook__tab--active {
+  border-color: var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+/* The viewer: a wide dialog whose screen keeps the remote aspect ratio. */
+.modal-overlay--desktop {
+  z-index: 60;
+}
+
+.desktop__scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.modal--desktop {
+  position: relative;
+  width: min(72rem, 94vw);
+  max-height: 92vh;
+}
+
+/* Maximized: fill the whole browser region, edge to edge, so the screen gets every pixel
+   and only the top bar is left — which is where the restore control lives. */
+.modal--desktop--maximized {
+  width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  border: none;
+  border-radius: 0;
+}
+
+/* The screen takes all the space the bar does not, without scrolling the dialog. */
+.modal--desktop--maximized .modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.modal--desktop--maximized .desktop__frame {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* The quiet controls in the bar: toggling the maximized view, and handing the mouse and
+   keyboard over to the desktop. */
+.desktop__maximize,
+.desktop__controls {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.45rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.desktop__maximize:hover,
+.desktop__controls:hover {
+  border-color: var(--accent);
+}
+
+/* View-only is the resting state and stays quiet; taking control is a deliberate, visible
+   act — at a glance the operator can tell that their clicks and keystrokes are now
+   reaching the viewed screen. */
+.desktop__controls--on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg-panel);
+  font-weight: 600;
+}
+
+.desktop__status {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.desktop__body {
+  /* The screen owns the space; the error (when there is one) sits under it. */
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.desktop__frame {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 24rem;
+}
+
+.desktop__screen {
+  flex: 1 1 auto;
+  min-height: 24rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem;
+  background: #000;
+  overflow: hidden;
+}
+
+/* noVNC injects a canvas here; let it fill the frame without stretching the layout. */
+.desktop__screen canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* The screen is black, so "connecting", "failed" and "an empty desktop" look identical
+   without this: say which one it is, over the screen. */
+.desktop__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1rem;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.desktop__overlay-state {
+  margin: 0;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.desktop__overlay-error {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--danger-soft);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  word-break: break-word;
+}
+
+.desktop__hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+}
+
+/* --- skills tab ----------------------------------------------------------- */
+/* The tab body (Skills and MCP both use it): it fills the notebook body — which centres
+   short content — and scrolls on its own, so a long library or a long server list never
+   stretches the panel and never gets cropped. */
+.notebook__panel {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* The wheel stays inside the panel instead of chaining to whatever is behind it. */
+  overscroll-behavior: contain;
+}
+
+/* --- the Files tab (the session's project) -------------------------------- */
+
+/* Two halves: the tree on top (which scrolls on its own) and the file below it. */
+.files {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  font-size: 0.78rem;
+}
+
+.files__tree {
+  /* The tree takes what it needs up to half the panel, so the viewer always has room. */
+  flex: 1 1 40%;
+  min-height: 6rem;
+  max-height: 55%;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.files__tree-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.files__tree-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.files__list,
+.files__children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.files__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.2rem 0;
+}
+
+.files__row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.12rem 0.5rem 0.12rem 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.files__row:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.files__row--dir {
+  color: var(--text);
+}
+
+.files__row--active {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.files__caret::before {
+  content: '▸';
+  display: inline-block;
+  width: 0.7rem;
+  color: var(--text-dim);
+}
+
+.files__caret--open::before {
+  content: '▾';
+}
+
+.files__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.files__note,
+.files__error,
+.files__empty {
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  color: var(--text-dim);
+  font-size: 0.74rem;
+}
+
+.files__error {
+  color: var(--danger, #e06c75);
+}
+
+.files__empty {
+  padding: 1rem 0.75rem;
+}
+
+.files__reload {
+  flex: none;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.files__reload:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+/* The viewer: the selected file, read-only. */
+.files__viewer {
+  flex: 1 1 60%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.files__file {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.files__file-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.files__file-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: var(--text);
+}
+
+.files__file-size {
+  flex: none;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.files__file-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.45rem 0.6rem;
+}
+
+/* The picture is the way into the dialog, in the pane as in the conversation: a `<button>` with the
+   browser's chrome taken off, so all that is seen is the image. */
+.files__image-link {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  line-height: 0;
+  cursor: zoom-in;
+}
+
+.files__image-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.files__image {
+  max-width: 100%;
+  max-height: 18rem;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.45rem;
+}
+
+/* The browser's own players, in the pane: sized to it, never wider. */
+.files__audio {
+  width: 100%;
+}
+
+.files__video {
+  max-width: 100%;
+  max-height: 18rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.45rem;
+  background: #000;
+}
+
+/* The viewer's small header buttons: **View** (a file the dialog can show bigger, see
+   `FileModal.jsx`) and **Full screen** (a film, which the screen can). */
+.files__view,
+.files__fullscreen {
+  flex: none;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.files__view:hover,
+.files__fullscreen:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+/* --- the file modal -------------------------------------------------------- */
+
+/* A bigger viewing: the dialog is as large as the viewport allows, and its header carries the
+   expand control beside the close. */
+.file-modal {
+  width: min(64rem, 92vw);
+  height: min(85vh, 52rem);
+}
+
+/* Expanded: the whole browser area, with the header (and so Restore) still on top. */
+.file-modal--full {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+}
+
+.file-modal__head {
+  gap: 0.5rem;
+}
+
+.file-modal__path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.file-modal__size {
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.file-modal__expand {
+  flex: none;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.file-modal__expand:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+.file-modal__body {
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+
+.file-modal__image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.4rem;
+}
+
+/* Text is not centred like a picture: it starts at the top-left of the dialog and scrolls *down*
+   through a long file. It does not scroll sideways — the text wraps instead (`wrap` on `CodeView`),
+   so a line longer than the dialog turns over rather than putting a horizontal scrollbar across
+   the bottom of the window. It is also set a size up from the pane's — the dialog is the "show me
+   this properly" viewer, and `--code-font-size` is what `CodeView` styles itself with. */
+.file-modal__body--text {
+  display: block;
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  --code-font-size: 0.86rem;
+}
+
+.file-modal__note {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+/* --- the volume control ---------------------------------------------------- */
+
+/* An explicit level for a sound or a film: the browser's own widget is a hover-only popup inside
+   the player's chrome, which is easy to miss and unreachable from the keyboard. */
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.volume__mute {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  filter: grayscale(0.2);
+}
+
+.volume__mute:hover {
+  filter: none;
+}
+
+.volume__slider {
+  width: 8rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.volume__level {
+  min-width: 2.6rem;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* In the Files viewer's pane, the control sits under its player with a little air. */
+.files__volume {
+  margin-top: 0.4rem;
+}
+.notebook__tab-count {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-dim);
+}
+.notebook__tab--active .notebook__tab-count {
+  color: var(--text-muted);
+}
+
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+}
+.skills__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.skills__title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.skills__count {
+  flex: 1 1 auto;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+.skills__new {
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.4rem;
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.skills__new:hover {
+  background: var(--accent-hover);
+}
+.skills__error {
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--danger-bg);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.skills__empty {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.skills__hint {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+.skills__hint--warn {
+  color: var(--warn);
+}
+.skills__hint code {
+  font-size: 0.68rem;
+}
+
+.skills__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.skills__table th {
+  padding: 0.3rem 0.4rem;
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border-soft);
+}
+.skills__table td {
+  padding: 0.45rem 0.4rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-soft);
+}
+.skills__table th:nth-child(1),
+.skills__table td:nth-child(1) { width: 4.5rem; }
+.skills__table th:nth-child(4),
+.skills__table td:nth-child(4) { width: 7.5rem; }
+.skills__row--warn td {
+  background: var(--bg-inset);
+}
+.skills__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+.skills__toggle--disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.skills__state {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.skills__cell-name {
+  word-break: break-word;
+}
+.skills__name {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+.skills__badge {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0 0.3rem;
+  border-radius: 0.6rem;
+  background: var(--bg-bubble);
+  color: var(--link);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.skills__description,
+.skills__warning {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+.skills__warning {
+  color: var(--warn);
+}
+.skills__when {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--text-dim);
+  font-size: 0.7rem;
+}
+.skills__cell-actions {
+  white-space: nowrap;
+}
+.skills__action {
+  margin-right: 0.3rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-button);
+  color: var(--text-soft);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.skills__action:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+}
+.skills__action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.skills__action--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.skills__action--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.skills__action--danger {
+  color: var(--danger-soft);
+}
+.skills__action--danger:hover:not(:disabled) {
+  border-color: var(--danger-strong);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.skills__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--border-soft);
+}
+.skills__subtitle {
+  margin: 0.5rem 0 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.skills__pending {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.skills__card {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--warn);
+  border-radius: 0.45rem;
+  background: var(--bg-well);
+}
+.skills__card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.skills__card-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--warn);
+  color: var(--bg-app);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+.skills__card-summary {
+  margin: 0.35rem 0 0;
+  color: var(--text-soft);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+.skills__card-rationale {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+.skills__card-meta {
+  margin: 0.3rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.68rem;
+}
+.skills__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+}
+.skills__card-actions .skills__action {
+  margin-right: 0;
+}
+.skills__provenance {
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--bg-well);
+  border: 1px solid var(--border-soft);
+}
+.skills__provenance-line {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+.skills__provenance-rationale {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* The skill editor: wider than the picker modals because the instruction body is long. */
+.modal--skill {
+  width: min(46rem, 94vw);
+}
+.modal__body--skill {
+  gap: 0.35rem;
+}
+.skills__textarea {
+  resize: vertical;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  line-height: 1.45;
+}
+.skills__textarea--short {
+  min-height: 3.2rem;
+}
+.skills__textarea--body {
+  min-height: 12rem;
+}
+.modal__body--skill .modal__label {
+  margin-top: 0.3rem;
+}
+
+/* --- queued-message editor ------------------------------------------------- */
+/* The queue's Edit dialog: wide enough for a real instruction (it is prose, not a field), and
+   the textarea is the body of the dialog, so it takes the room. */
+.modal--queue-edit {
+  width: min(34rem, 92vw);
+}
+.modal__body--queue-edit {
+  gap: 0.35rem;
+}
+.queue-edit__text {
+  resize: vertical;
+  min-height: 7rem;
+  line-height: 1.45;
+}
+
+/* The goal editor: an objective is one sentence to a paragraph, so it is the same shape as the
+   queue's edit dialog — the wording is the body of the dialog. */
+.modal--goal-edit {
+  width: min(34rem, 92vw);
+}
+.modal__body--goal-edit {
+  gap: 0.35rem;
+}
+.goal-edit__text {
+  resize: vertical;
+  min-height: 6rem;
+  line-height: 1.45;
+}
+.goal-edit__hint {
+  margin: 0.1rem 0 0;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+.goal-edit__error {
+  margin: 0.25rem 0 0;
+  color: var(--warn);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.queue-edit__attachments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.queue-edit__attachment {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.35rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.45rem;
+  background: var(--bg-well);
+  font-size: 0.75rem;
+}
+.queue-edit__thumb {
+  width: 2.2rem;
+  height: 2.2rem;
+  object-fit: cover;
+  border-radius: 0.3rem;
+}
+.queue-edit__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.queue-edit__bytes {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+}
+.queue-edit__remove {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.queue-edit__remove:hover {
+  color: var(--danger-strong);
+}
+/* A message the server already holds: its images are shown, not offered for removal, so the note
+   says why the drop buttons are missing instead of leaving the operator to wonder. */
+.queue-edit__note {
+  margin: 0.3rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+
+/* --- MCP tab --------------------------------------------------------------- */
+.mcp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+}
+.mcp__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.mcp__title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.mcp__count {
+  flex: 1 1 auto;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+.mcp__new {
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.4rem;
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.mcp__new:hover {
+  background: var(--accent-hover);
+}
+.mcp__error {
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--danger-bg);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.mcp__empty {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.mcp__hint {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+.mcp__hint code {
+  font-size: 0.68rem;
+}
+
+/* A declaration the runtime cannot use: visible, with the field to fix. */
+.mcp__issues {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--warn);
+  border-radius: 0.45rem;
+  background: var(--bg-well);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.mcp__issue {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  word-break: break-word;
+}
+.mcp__issue strong {
+  color: var(--text-soft);
+  margin-right: 0.3rem;
+}
+.mcp__issue-field {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0 0.3rem;
+  border-radius: 0.6rem;
+  background: var(--bg-bubble);
+  color: var(--warn);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+}
+
+.mcp__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.mcp__card {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.5rem;
+  background: var(--bg-well);
+}
+.mcp__card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.mcp__spacer {
+  flex: 1 1 auto;
+}
+.mcp__name {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.76rem;
+  color: var(--text);
+}
+.mcp__namespace {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+.mcp__transport {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+.mcp__pill {
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.6rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.mcp__pill--ok { background: #14532d; color: #86efac; }
+.mcp__pill--busy { background: #713f12; color: #fde68a; }
+.mcp__pill--bad { background: var(--danger-bg); color: var(--danger-fg); }
+.mcp__pill--off { background: var(--bg-bubble); color: var(--text-dim); }
+
+.mcp__endpoint {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.mcp__state-error {
+  margin: 0.35rem 0 0;
+  color: var(--warn);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mcp__attempts,
+.mcp__meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+.mcp__tools {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border-soft);
+}
+.mcp__tools-empty {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+.mcp__tool-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.mcp__tool {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.mcp__tool-name {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: var(--link);
+  overflow-wrap: anywhere;
+}
+.mcp__tool-desc {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+.mcp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.55rem;
+}
+.mcp__action {
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-button);
+  color: var(--text-soft);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.mcp__action:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+}
+.mcp__action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mcp__action--danger {
+  color: var(--danger-soft);
+}
+.mcp__action--danger:hover:not(:disabled) {
+  border-color: var(--danger-strong);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+/* The editor: wider than the picker modals, because a declaration has more fields. */
+.modal--mcp {
+  width: min(46rem, 94vw);
+}
+.modal__body--mcp {
+  gap: 0.35rem;
+}
+.modal__body--mcp .modal__label {
+  margin-top: 0.3rem;
+}
+.mcp__textarea {
+  resize: vertical;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  line-height: 1.45;
+}
+.mcp__textarea--short {
+  min-height: 3.2rem;
+}
+.mcp__check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.mcp__advanced {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--link);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.mcp__reconnect {
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.4rem;
+  background: var(--bg-well);
+}
+.mcp__reconnect-row {
+  display: grid;
+  grid-template-columns: auto 6rem auto 6rem auto 5rem;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+.mcp__small {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+/* The MCP origin tag beside a bridged tool call: `mcp:<serverName>`, so a card says which
+   external server the call went to without the operator parsing the tool name. */
+.msg__mcp-tag {
+  margin-left: 0.3rem;
+  padding: 0 0.3rem;
+  border-radius: 0.6rem;
+  background: var(--bg-bubble);
+  color: var(--link);
+  font-size: 0.62rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  vertical-align: middle;
+}

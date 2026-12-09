@@ -1,0 +1,20 @@
+[package]
+name = "harness-sandbox"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Shared sandbox permission hierarchy and same-turn escalation state machine for the harness."
+
+[dependencies]
+# The path policy is read from, and written back to, `path-restrictions.yml`.
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Landlock (Linux-only) confines the agent's bash subprocesses to the workspace.
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock = { workspace = true }
+libc = "0.2"
+
+[dev-dependencies]
+serde_yaml = { workspace = true }

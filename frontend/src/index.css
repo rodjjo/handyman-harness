@@ -1,0 +1,803 @@
+/* --- theme tokens -----------------------------------------------------------
+   The app ships **nine** themes. **Dark** is the default; every other one
+   overrides the same names under `[data-theme="…"]`, which `theme.js` sets on
+   `<html>` from the user's choice in `localStorage`. Every component stylesheet
+   consumes these variables, so a theme is one block of values and no component
+   needs to know which one is active — and `tests/Themes.test.js` checks from
+   this file that each theme defines the whole set and stays readable.
+
+   **Adding a theme** is: a block here with every token, and an entry in
+   `theme.js`. Nothing else. */
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg-app: #09090b;
+  --bg-panel: #0b0b0f;
+  --bg-elevated: #18181b;
+  --bg-bubble: #1e293b;
+  --bg-inset: #0f172a;
+  --bg-code: #0b1220;
+  /* The code viewer's tokens (Prism classes; see `CodeView.jsx`). One dark palette, one light
+     one below, so a highlighted file follows the app theme like everything else. */
+  --code-text: #e4e4e7;
+  --code-comment: #8b949e;
+  --code-punctuation: #a1a1aa;
+  --code-keyword: #c792ea;
+  --code-string: #a5d6a7;
+  --code-number: #f0a868;
+  --code-name: #82aaff;
+  --code-function: #82aaff;
+  --code-type: #ffcb6b;
+  --code-builtin: #89ddff;
+  --code-deleted: #ff9d9d;
+  --code-inserted: #a5d6a7;
+  --bg-hover: #27272a;
+  --bg-hover-strong: #3f3f46;
+  --bg-goalbar: #17171a;
+  --bg-well: #0f0f11;
+  --bg-button: #1f1f23;
+  /* Conversation bands: the two shades the transcript alternates between, one per item (a foldable
+     strip or a non-foldable output). They are deliberately near-identical — the change of shade is
+     where one item ends and the next begins — and adjacent items never share one. */
+  --bg-turn-1: rgba(255, 255, 255, 0.018);
+  --bg-turn-2: rgba(255, 255, 255, 0.038);
+
+  /* borders */
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --border-hover: #52525b;
+  --border-soft: #2d2d30;
+  --border-code: #1f2937;
+
+  /* text */
+  --text: #f4f4f5;
+  --text-soft: #e4e4e7;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+  --text-think: #94a3b8;
+  --text-think-dim: #64748b;
+
+  /* accent */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft-fg: #e0e7ff;
+  --on-accent: #fff;
+  --link: #93c5fd;
+
+  /* status */
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --danger-soft: #fca5a5;
+  --danger-strong: #b91c1c;
+  --danger-bg: #7f1d1d;
+  --danger-fg: #fee2e2;
+  --danger-hover: #fef2f2;
+
+  /* translucent washes / overlays */
+  --wash: rgba(255, 255, 255, 0.06);
+  --wash-strong: rgba(255, 255, 255, 0.14);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  /* scrollbars */
+  --scroll-thumb: #3f3f46;
+  --scroll-thumb-hover: #52525b;
+
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg-app);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-app: #ffffff;
+  --bg-panel: #f7f7f8;
+  --bg-elevated: #ffffff;
+  --bg-bubble: #f1f2f4;
+  --bg-inset: #f6f8fa;
+  --bg-code: #f6f8fa;
+  --code-text: #24292f;
+  --code-comment: #6e7781;
+  --code-punctuation: #57606a;
+  --code-keyword: #8250df;
+  --code-string: #0a3069;
+  --code-number: #953800;
+  --code-name: #0550ae;
+  --code-function: #8250df;
+  --code-type: #953800;
+  --code-builtin: #0550ae;
+  --code-deleted: #82071e;
+  --code-inserted: #116329;
+  --bg-hover: #ececee;
+  --bg-hover-strong: #dcdce0;
+  --bg-goalbar: #f4f4f5;
+  --bg-well: #ffffff;
+  --bg-button: #f4f4f5;
+  --bg-turn-1: rgba(0, 0, 0, 0.02);
+  --bg-turn-2: rgba(0, 0, 0, 0.04);
+
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --border-hover: #a1a1aa;
+  --border-soft: #e4e4e7;
+  --border-code: #e4e4e7;
+
+  --text: #18181b;
+  --text-soft: #3f3f46;
+  --text-muted: #52525b;
+  --text-dim: #6b7280;
+  --text-think: #475569;
+  --text-think-dim: #64748b;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft-fg: #1e40af;
+  --on-accent: #fff;
+  --link: #1d4ed8;
+
+  --ok: #15803d;
+  --warn: #b45309;
+  --danger: #dc2626;
+  --danger-soft: #b91c1c;
+  --danger-strong: #b91c1c;
+  --danger-bg: #fee2e2;
+  --danger-fg: #7f1d1d;
+  --danger-hover: #fee2e2;
+
+  --wash: rgba(0, 0, 0, 0.04);
+  --wash-strong: rgba(0, 0, 0, 0.08);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.18);
+  --scrim: rgba(0, 0, 0, 0.35);
+
+  --scroll-thumb: #c4c4c8;
+  --scroll-thumb-hover: #a1a1aa;
+}
+
+[data-theme="midnight"] {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg-app: #0a0f1f;
+  --bg-panel: #0d1426;
+  --bg-elevated: #16203a;
+  --bg-bubble: #1c2a4a;
+  --bg-inset: #101a33;
+  --bg-code: #0c1424;
+
+  /* code viewer tokens (Prism classes; see `CodeView.jsx`) */
+  --code-text: #e6ecfb;
+  --code-comment: #8296b8;
+  --code-punctuation: #a7b6d6;
+  --code-keyword: #c4a7ff;
+  --code-string: #8ee0b0;
+  --code-number: #ffbe7d;
+  --code-name: #8ab4ff;
+  --code-function: #8ab4ff;
+  --code-type: #ffd479;
+  --code-builtin: #7fe3ff;
+  --code-deleted: #ff9d9d;
+  --code-inserted: #8ee0b0;
+
+  /* raised surfaces */
+  --bg-hover: #1a2442;
+  --bg-hover-strong: #26335c;
+  --bg-goalbar: #0e172e;
+  --bg-well: #080d1a;
+  --bg-button: #192340;
+
+  /* conversation bands */
+  --bg-turn-1: rgba(255, 255, 255, 0.018);
+  --bg-turn-2: rgba(255, 255, 255, 0.038);
+
+  /* borders */
+  --border: #1d2949;
+  --border-strong: #2a3a63;
+  --border-hover: #3d5185;
+  --border-soft: #223050;
+  --border-code: #1a2745;
+
+  /* text */
+  --text: #e9eefb;
+  --text-soft: #d5deef;
+  --text-muted: #a6b6d4;
+  --text-dim: #7a8cae;
+  --text-think: #9db0cf;
+  --text-think-dim: #6f84a6;
+
+  /* accent */
+  --accent: #3d5ce0;
+  --accent-hover: #2f49bd;
+  --accent-soft-fg: #dbe4ff;
+  --on-accent: #ffffff;
+  --link: #9db8ff;
+
+  /* status */
+  --ok: #5ee6a8;
+  --warn: #f7c66b;
+  --danger: #ff8b8b;
+  --danger-soft: #ffb3b3;
+  --danger-strong: #c0322f;
+  --danger-bg: #5c1a1a;
+  --danger-fg: #ffe4e4;
+  --danger-hover: #ffecec;
+
+  /* translucent washes / overlays */
+  --wash: rgba(255, 255, 255, 0.06);
+  --wash-strong: rgba(255, 255, 255, 0.14);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  /* scrollbars */
+  --scroll-thumb: #2a3a63;
+  --scroll-thumb-hover: #3d5185;
+}
+
+[data-theme="nord"] {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg-app: #2e3440;
+  --bg-panel: #2b303b;
+  --bg-elevated: #3b4252;
+  --bg-bubble: #434c5e;
+  --bg-inset: #333a47;
+  --bg-code: #2b303b;
+
+  /* code viewer tokens (Prism classes; see `CodeView.jsx`) */
+  --code-text: #e5e9f0;
+  --code-comment: #8b97ad;
+  --code-punctuation: #a5adbb;
+  --code-keyword: #b48ead;
+  --code-string: #a3be8c;
+  --code-number: #d08770;
+  --code-name: #88c0d0;
+  --code-function: #88c0d0;
+  --code-type: #ebcb8b;
+  --code-builtin: #81a1c1;
+  --code-deleted: #bf616a;
+  --code-inserted: #a3be8c;
+
+  /* raised surfaces */
+  --bg-hover: #3b4252;
+  --bg-hover-strong: #4c566a;
+  --bg-goalbar: #2b303b;
+  --bg-well: #292e39;
+  --bg-button: #3b4252;
+
+  /* conversation bands */
+  --bg-turn-1: rgba(255, 255, 255, 0.018);
+  --bg-turn-2: rgba(255, 255, 255, 0.038);
+
+  /* borders */
+  --border: #3b4252;
+  --border-strong: #4c566a;
+  --border-hover: #5e81ac;
+  --border-soft: #39404e;
+  --border-code: #3b4252;
+
+  /* text */
+  --text: #eceff4;
+  --text-soft: #e5e9f0;
+  --text-muted: #c8d0dd;
+  --text-dim: #98a2b3;
+  --text-think: #a9b8c9;
+  --text-think-dim: #7f8b9e;
+
+  /* accent */
+  --accent: #88c0d0;
+  --accent-hover: #8fbcbb;
+  --accent-soft-fg: #d8dee9;
+  --on-accent: #2e3440;
+  --link: #88c0d0;
+
+  /* status */
+  --ok: #a3be8c;
+  --warn: #ebcb8b;
+  --danger: #bf616a;
+  --danger-soft: #d08770;
+  --danger-strong: #bf616a;
+  --danger-bg: #4b3138;
+  --danger-fg: #f3d9dc;
+  --danger-hover: #f6e4e6;
+
+  /* translucent washes / overlays */
+  --wash: rgba(255, 255, 255, 0.06);
+  --wash-strong: rgba(255, 255, 255, 0.14);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  /* scrollbars */
+  --scroll-thumb: #4c566a;
+  --scroll-thumb-hover: #5e81ac;
+}
+
+[data-theme="gruvbox"] {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg-app: #1d2021;
+  --bg-panel: #282828;
+  --bg-elevated: #32302f;
+  --bg-bubble: #3c3836;
+  --bg-inset: #262322;
+  --bg-code: #1d2021;
+
+  /* code viewer tokens (Prism classes; see `CodeView.jsx`) */
+  --code-text: #ebdbb2;
+  --code-comment: #a89984;
+  --code-punctuation: #bdae93;
+  --code-keyword: #fb4934;
+  --code-string: #b8bb26;
+  --code-number: #d3869b;
+  --code-name: #83a598;
+  --code-function: #8ec07c;
+  --code-type: #fabd2f;
+  --code-builtin: #fe8019;
+  --code-deleted: #fb4934;
+  --code-inserted: #b8bb26;
+
+  /* raised surfaces */
+  --bg-hover: #3c3836;
+  --bg-hover-strong: #504945;
+  --bg-goalbar: #282828;
+  --bg-well: #1a1c1c;
+  --bg-button: #32302f;
+
+  /* conversation bands */
+  --bg-turn-1: rgba(235, 219, 178, 0.018);
+  --bg-turn-2: rgba(235, 219, 178, 0.04);
+
+  /* borders */
+  --border: #3c3836;
+  --border-strong: #504945;
+  --border-hover: #665c54;
+  --border-soft: #32302f;
+  --border-code: #3c3836;
+
+  /* text */
+  --text: #ebdbb2;
+  --text-soft: #d5c4a1;
+  --text-muted: #bdae93;
+  --text-dim: #a89984;
+  --text-think: #d5c4a1;
+  --text-think-dim: #a89984;
+
+  /* accent */
+  --accent: #d79921;
+  --accent-hover: #b8801a;
+  --accent-soft-fg: #fabd2f;
+  --on-accent: #1d2021;
+  --link: #83a598;
+
+  /* status */
+  --ok: #b8bb26;
+  --warn: #fabd2f;
+  --danger: #fb4934;
+  --danger-soft: #fb4934;
+  --danger-strong: #d33227;
+  --danger-bg: #3c1f1e;
+  --danger-fg: #ffd9d5;
+  --danger-hover: #ffd9d5;
+
+  /* translucent washes / overlays */
+  --wash: rgba(235, 219, 178, 0.06);
+  --wash-strong: rgba(235, 219, 178, 0.14);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  /* scrollbars */
+  --scroll-thumb: #504945;
+  --scroll-thumb-hover: #665c54;
+}
+
+[data-theme="rose"] {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg-app: #191724;
+  --bg-panel: #1f1d2e;
+  --bg-elevated: #26233a;
+  --bg-bubble: #2c2842;
+  --bg-inset: #211e33;
+  --bg-code: #1f1d2e;
+
+  /* code viewer tokens (Prism classes; see `CodeView.jsx`) */
+  --code-text: #e0def4;
+  --code-comment: #8b86a8;
+  --code-punctuation: #a6a1c4;
+  --code-keyword: #c4a7e7;
+  --code-string: #f6c177;
+  --code-number: #ebbcba;
+  --code-name: #9ccfd8;
+  --code-function: #9ccfd8;
+  --code-type: #ebbcba;
+  --code-builtin: #9ccfd8;
+  --code-deleted: #eb6f92;
+  --code-inserted: #b8d8a8;
+
+  /* raised surfaces */
+  --bg-hover: #26233a;
+  --bg-hover-strong: #403d52;
+  --bg-goalbar: #1f1d2e;
+  --bg-well: #16141f;
+  --bg-button: #26233a;
+
+  /* conversation bands */
+  --bg-turn-1: rgba(224, 222, 244, 0.02);
+  --bg-turn-2: rgba(224, 222, 244, 0.044);
+
+  /* borders */
+  --border: #26233a;
+  --border-strong: #403d52;
+  --border-hover: #524f67;
+  --border-soft: #2a2740;
+  --border-code: #26233a;
+
+  /* text */
+  --text: #e0def4;
+  --text-soft: #d7d3ee;
+  --text-muted: #a6a1c4;
+  --text-dim: #8b86a8;
+  --text-think: #9dbdd4;
+  --text-think-dim: #6e6a86;
+
+  /* accent */
+  --accent: #c4a7e7;
+  --accent-hover: #a98fd0;
+  --accent-soft-fg: #ece2f9;
+  --on-accent: #191724;
+  --link: #9ccfd8;
+
+  /* status */
+  --ok: #b8d8a8;
+  --warn: #f6c177;
+  --danger: #eb6f92;
+  --danger-soft: #eb6f92;
+  --danger-strong: #b04a68;
+  --danger-bg: #3a2030;
+  --danger-fg: #f7dbe4;
+  --danger-hover: #f7dbe4;
+
+  /* translucent washes / overlays */
+  --wash: rgba(235, 219, 178, 0.06);
+  --wash-strong: rgba(235, 219, 178, 0.14);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  /* scrollbars */
+  --scroll-thumb: #403d52;
+  --scroll-thumb-hover: #524f67;
+}
+
+[data-theme="solarized"] {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg-app: #fdf6e3;
+  --bg-panel: #f2ecd8;
+  --bg-elevated: #fffdf5;
+  --bg-bubble: #eee8d5;
+  --bg-inset: #f6f0dd;
+  --bg-code: #f2ecd8;
+
+  /* code viewer tokens (Prism classes; see `CodeView.jsx`) */
+  --code-text: #073642;
+  --code-comment: #6d7f7d;
+  --code-punctuation: #5b6f6f;
+  --code-keyword: #6a7a00;
+  --code-string: #1a7f76;
+  --code-number: #b02a6b;
+  --code-name: #16608f;
+  --code-function: #16608f;
+  --code-type: #8a6300;
+  --code-builtin: #a93a12;
+  --code-deleted: #c22a25;
+  --code-inserted: #5f7a00;
+
+  /* raised surfaces */
+  --bg-hover: #e9e2cc;
+  --bg-hover-strong: #d9d2ba;
+  --bg-goalbar: #eee8d5;
+  --bg-well: #fffdf5;
+  --bg-button: #eee8d5;
+
+  /* conversation bands */
+  --bg-turn-1: rgba(0, 0, 0, 0.02);
+  --bg-turn-2: rgba(0, 0, 0, 0.04);
+
+  /* borders */
+  --border: #e0d9c2;
+  --border-strong: #cec6ac;
+  --border-hover: #a8a089;
+  --border-soft: #e4ddc8;
+  --border-code: #e0d9c2;
+
+  /* text */
+  --text: #073642;
+  --text-soft: #33555c;
+  --text-muted: #5b6f6f;
+  --text-dim: #7d8a86;
+  --text-think: #5f7576;
+  --text-think-dim: #7d8a86;
+
+  /* accent */
+  --accent: #1f76b4;
+  --accent-hover: #175d8e;
+  --accent-soft-fg: #0b4f7a;
+  --on-accent: #fdf6e3;
+  --link: #16608f;
+
+  /* status */
+  --ok: #5f7a00;
+  --warn: #8a6300;
+  --danger: #c22a25;
+  --danger-soft: #a93a12;
+  --danger-strong: #a3241f;
+  --danger-bg: #f7ded9;
+  --danger-fg: #7a1d18;
+  --danger-hover: #f2cfc9;
+
+  /* translucent washes / overlays */
+  --wash: rgba(0, 0, 0, 0.04);
+  --wash-strong: rgba(0, 0, 0, 0.08);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.19);
+  --scrim: rgba(0, 0, 0, 0.35);
+
+  /* scrollbars */
+  --scroll-thumb: #cec6ac;
+  --scroll-thumb-hover: #a8a089;
+}
+
+[data-theme="paper"] {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg-app: #faf6ee;
+  --bg-panel: #f3ecdf;
+  --bg-elevated: #fffdf9;
+  --bg-bubble: #efe7d9;
+  --bg-inset: #f6f1e6;
+  --bg-code: #f3ecdf;
+
+  /* code viewer tokens (Prism classes; see `CodeView.jsx`) */
+  --code-text: #33302a;
+  --code-comment: #8a8172;
+  --code-punctuation: #6b6357;
+  --code-keyword: #7a3e9d;
+  --code-string: #2f6b4f;
+  --code-number: #9a5b2c;
+  --code-name: #1f5f8b;
+  --code-function: #7a3e9d;
+  --code-type: #8a5a12;
+  --code-builtin: #1f5f8b;
+  --code-deleted: #a8332b;
+  --code-inserted: #2f6b4f;
+
+  /* raised surfaces */
+  --bg-hover: #ece4d5;
+  --bg-hover-strong: #ddd3c1;
+  --bg-goalbar: #f3ecdf;
+  --bg-well: #fffdf9;
+  --bg-button: #efe7d9;
+
+  /* conversation bands */
+  --bg-turn-1: rgba(0, 0, 0, 0.02);
+  --bg-turn-2: rgba(0, 0, 0, 0.04);
+
+  /* borders */
+  --border: #e2d9c7;
+  --border-strong: #cfc4ad;
+  --border-hover: #a99c82;
+  --border-soft: #e6ddcc;
+  --border-code: #e2d9c7;
+
+  /* text */
+  --text: #33302a;
+  --text-soft: #4f4a40;
+  --text-muted: #6b6357;
+  --text-dim: #8a8172;
+  --text-think: #5f5a4e;
+  --text-think-dim: #8a8172;
+
+  /* accent */
+  --accent: #9a5b2c;
+  --accent-hover: #7d4922;
+  --accent-soft-fg: #6f3f18;
+  --on-accent: #fffaf3;
+  --link: #8a5026;
+
+  /* status */
+  --ok: #2f6b4f;
+  --warn: #8a5a12;
+  --danger: #a8332b;
+  --danger-soft: #94451f;
+  --danger-strong: #8f2620;
+  --danger-bg: #f5dfd8;
+  --danger-fg: #6f1e19;
+  --danger-hover: #eed3ca;
+
+  /* translucent washes / overlays */
+  --wash: rgba(0, 0, 0, 0.04);
+  --wash-strong: rgba(0, 0, 0, 0.08);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.19);
+  --scrim: rgba(0, 0, 0, 0.35);
+
+  /* scrollbars */
+  --scroll-thumb: #cfc4ad;
+  --scroll-thumb-hover: #a99c82;
+}
+
+/* **Verdant** — white and black, with the greens as the accent and the blue kept for the pointer.
+   The palette is `#FFFFFF` / `#000000` / `#FAFAFA` plus three accent colours the operator gave with
+   their **share of the interface**: `#009E4D` 6%, `#3DCD58` 3%, `#42B4E6` 1%. That order is the
+   design: the first green is the accent (buttons, the running turn, links' family), the second is
+   its hover — a step brighter, which is what a light theme wants — and the blue appears only as the
+   hover/focus edge (`--border-hover`), never as a surface or a text colour, which is how 1% stays
+   1%. The conversation's two bands are that same green as **tints**: exactly 3% and 6% over white,
+   so the alternation the transcript draws is the palette rather than a grey that happens to sit
+   beside it.
+   `--on-accent` is black rather than white: `--accent` on white is only 3.5:1, so white on the green
+   would be the same 3.5:1 — that is also why `--link` is a darker shade of the same green. */
+[data-theme="verdant"] {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg-app: #ffffff;
+  --bg-panel: #fafafa;
+  --bg-elevated: #ffffff;
+  --bg-bubble: #fafafa;
+  --bg-inset: #fafafa;
+  --bg-code: #fafafa;
+
+  /* code viewer tokens (Prism classes; see `CodeView.jsx`) */
+  --code-text: #101410;
+  --code-comment: #5f6b62;
+  --code-punctuation: #3f4a43;
+  --code-keyword: #007a3b;
+  --code-string: #0b6b8f;
+  --code-number: #8a5200;
+  --code-name: #0f5f8c;
+  --code-function: #007a3b;
+  --code-type: #8a5200;
+  --code-builtin: #0b6b8f;
+  --code-deleted: #b3261e;
+  --code-inserted: #007a3b;
+
+  /* raised surfaces */
+  --bg-hover: #f0f4f1;
+  --bg-hover-strong: #e2eae4;
+  --bg-goalbar: #f6f9f7;
+  --bg-well: #ffffff;
+  --bg-button: #f4f7f5;
+
+  /* conversation bands: the palette's green over white, at 3% and 6% */
+  --bg-turn-1: rgba(0, 158, 77, 0.03);
+  --bg-turn-2: rgba(0, 158, 77, 0.06);
+
+  /* borders */
+  --border: #e4e9e5;
+  --border-strong: #cfd8d1;
+  --border-hover: #42b4e6;
+  --border-soft: #edf1ee;
+  --border-code: #e4e9e5;
+
+  /* text */
+  --text: #000000;
+  --text-soft: #1f2a24;
+  --text-muted: #4e5a53;
+  --text-dim: #6b766f;
+  --text-think: #46554d;
+  --text-think-dim: #6b766f;
+
+  /* accent */
+  --accent: #009e4d;
+  --accent-hover: #3dcd58;
+  --accent-soft-fg: #00572c;
+  --on-accent: #000000;
+  --link: #007a3b;
+
+  /* status */
+  --ok: #009e4d;
+  --warn: #8a5200;
+  --danger: #c62828;
+  --danger-soft: #a32118;
+  --danger-strong: #b3261e;
+  --danger-bg: #fbeceb;
+  --danger-fg: #7a1714;
+  --danger-hover: #f7dcda;
+
+  /* translucent washes / overlays */
+  --wash: rgba(0, 0, 0, 0.04);
+  --wash-strong: rgba(0, 0, 0, 0.08);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.16);
+  --scrim: rgba(0, 0, 0, 0.35);
+
+  /* scrollbars */
+  --scroll-thumb: #c9d3cc;
+  --scroll-thumb-hover: #a6b3aa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* No global vertical (or horizontal) scrollbar: the whole app is exactly the
+   viewport height and every scroll region lives inside its own panel. */
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+}
+
+/* The app fills the viewport. It must NOT be centered / shrink-to-fit: when the
+   root is sized by its content, the three-panel layout (and the center
+   conversation) resizes as messages stream in. Filling the viewport makes the
+   layout a function of the window only. */
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+/* --- scrollbars -------------------------------------------------------------
+   One bar style for the whole app, following the active theme: a slim rounded
+   thumb on a transparent track. Styling `::-webkit-scrollbar` also makes Chromium
+   use a *classic*, space-taking bar instead of an overlay one, so a bar can never
+   be drawn on top of the text. Firefox uses the standard properties. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb);
+  border-radius: 8px;
+  /* Inset the thumb inside the track, so it reads as a slim bar with air around it
+     rather than a full-width block. */
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+
+/* Every vertical scroll region reserves the bar's lane (`scrollbar-gutter: stable`),
+   so a scrollbar appearing or disappearing never shifts the layout, and the text is
+   never cropped or covered by the bar. The **conversation** is the one exception: its rows
+   carry full-width shades, and a reserved lane would leave a strip of panel at the right
+   of every stripe (`App.css`, `.msg--turn-*`), so there the bar takes its space when it
+   appears instead. */
+.sessions-panel__body,
+.modal__body,
+.modal__entries,
+.model-settings__list,
+.goals-modal__panel,
+.msg__think-body {
+  scrollbar-gutter: stable;
+}

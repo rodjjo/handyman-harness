@@ -1,0 +1,41 @@
+[package]
+name = "harness-qemu"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The workspace's virtual machines: the media library, target disks, the QEMU argv and the console."
+
+[dependencies]
+harness-log = { path = "../harness-log" }
+# The sandbox every machine runs under: the wrapper argv, the private /dev and the device grants
+# (`/dev/kvm`), exactly as a command gets them (`specs/qemu-vms-specs.md` §3.4, §8).
+harness-sandbox = { path = "../harness-sandbox" }
+# The machines' network: the socket conduit, our DHCP, the relay, the port mappings
+# (specs/qemu-vms-specs.md §4).
+harness-vm-network = { path = "../harness-vm-network" }
+# A graphical machine's screen: the RFB client that reads QEMU's VNC socket and drives it
+# (specs/qemu-vms-specs.md §6.2).
+harness-vm-display = { path = "../harness-vm-display" }
+# The screen hub talks to that socket asynchronously (`tokio::net::UnixStream`), because the tools and
+# the HTTP routes that use it are async.
+tokio = { workspace = true, features = ["net", "sync", "time"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+# Machine ids (`<db>/workspace_<id>/vms.yml` keys and the runtime directory names).
+uuid = { workspace = true }
+# The media checksums: what "this is the file that was uploaded" means (§1.1).
+sha2 = { workspace = true }
+# The console's terminal grid (`specs/vm-console-specs.md` §4): the guest's bytes rendered into a
+# window, bounded by construction, instead of a raw stream the agent has to page through.
+vt100 = { workspace = true }
+# …and the parser under it, for the raw read that wants the text without the escapes.
+vte = { workspace = true }
+# The creation date stored beside a definition.
+chrono = { workspace = true }
+
+# Taking a machine's *process group* down, not just the wrapper the manager spawned: the sandbox wrapper
+# forks a namespace init, which forks QEMU (`§3.5`).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

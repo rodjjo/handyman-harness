@@ -1,0 +1,38 @@
+[package]
+name = "harness-docker-containers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The container lifecycle: the OCI spec we generate, the root filesystem from an image's layers, and the processes that run in it."
+
+[dependencies]
+harness-docker-images = { path = "../harness-docker-images" }
+harness-log = { path = "../harness-log" }
+# The tap a container creates in its own network namespace, and the descriptor it is handed back with
+# (`harness_vm_network::tap`) — the same code a sandboxed command uses.
+harness-vm-network = { path = "../harness-vm-network" }
+# The registry's layers are tar archives, usually gzipped (`application/vnd.oci.image.layer.v1.tar+gzip`).
+tar = "0.4"
+# Pure-Rust inflate: the build stays free of a C zlib, like the rest of the harness.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+# `created`/`started_at`/`finished_at` on a container's record.
+chrono = { workspace = true }
+# Container ids, 64 hex characters the way the Docker API's clients expect.
+uuid = { workspace = true }
+# An `exec` that is **interactive** (`docker exec -it`) needs the child's stdio left open and pumped
+# asynchronously: `tokio::process` is what the runtime's streaming half is built on.
+tokio = { workspace = true, features = ["process", "io-util", "rt"] }
+# SIGTERM/SIGKILL, which are what "stop" means.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+# The scratch directories the live tests use, and the cleanup a killed run leaves behind.
+harness-docker-testkit = { path = "../harness-docker-testkit" }
+# The live container tests drive the **production** network, so what they prove is what the deployment
+# runs rather than a double of it.
+harness-docker-network = { path = "../harness-docker-network" }

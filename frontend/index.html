@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Handyman Harness</title>
+    <meta name="description" content="Handyman Harness — a local coding agent that works in your workspace." />
+    <!-- The mark: a hex nut on the accent plate (see `public/favicon.svg` and `BrandMark`). -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="theme-color" content="#2f6fd0" />
+    <!--
+      Apply the saved theme before the first paint, so a light-theme user never
+      sees a flash of the dark default while the bundle loads. This mirrors
+      `src/theme.js` (the source of truth after startup): same storage key
+      (`harness.theme`), same dark fallback. The id is applied as it is stored —
+      the stylesheet knows which ones exist and `:root` is the dark default, so
+      a theme added later needs no change here, and a stale or hand-edited value
+      simply paints the default until `initTheme()` corrects it.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('harness.theme');
+          document.documentElement.dataset.theme = saved || 'dark';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!--
+      Vite rewrites this path to a local bundled asset (e.g. ./assets/index-*.js)
+      in the production build. No external/CDN script links are used, so the app
+      runs completely offline.
+    -->
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

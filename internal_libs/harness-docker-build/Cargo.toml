@@ -1,0 +1,47 @@
+[package]
+name = "harness-docker-build"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The Dockerfile engine (`docker build`, `specs/feature-sandboxed-containers.md` §6.6): the legacy `POST /build`, multi-stage included, `--target` refused."
+
+[dependencies]
+# The builder drives the **runtime** for every `RUN` (a container of the state so far, joined by an
+# exec) and the **store** for the base image and the layer it commits.
+harness-docker-containers = { path = "../harness-docker-containers" }
+harness-docker-images = { path = "../harness-docker-images" }
+# `ADD <url>`: a **blocking** HTTP client with no async runtime of its own. `reqwest::blocking` was the
+# first choice, and it *panics on drop inside an async context* — measured through the `image_build` tool,
+# which runs the engine from a tokio worker — so the engine takes the runtime-free client instead. The body
+# is written verbatim, so ureq's gzip feature is deliberately off.
+#
+# `rustls-no-provider` on purpose: ureq's own `rustls` feature turns on **ring**, while this workspace's
+# rustls is built with **aws-lc-rs**, and two providers in one process make rustls refuse at the first
+# handshake ("make sure exactly one of the 'aws-lc-rs' and 'ring' features is enabled") — which the
+# whole-workspace run caught. `fetch_url_to` installs the workspace's provider explicitly.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+# The provider `fetch_url_to` installs, with the features `harness-httpd` already compiles rustls with.
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "logging", "std", "tls12"] }
+# `ADD <url>`'s name comes from the URL's path, which is parsed rather than split by hand.
+url = "2"
+harness-log = { path = "../harness-log" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The diff layer the build commits: its parent directory is a scratch directory of its own.
+uuid = { workspace = true }
+# The build cache's keys: a SHA-256 over the parent key and the instruction's text (§11.1).
+sha2 = { workspace = true }
+# A layer is a tar archive, built here and streamed into the store's blob writer.
+tar = "0.4"
+# `created` on the configuration and the history entries.
+chrono = { workspace = true }
+# The overlay marks a deleted file and an opaque directory with things only `getxattr` can see, and
+# `user.overlay.opaque` is exactly what this deployment's mount (``userxattr``) writes.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+# The scratch directories the live tests use, and the cleanup a killed run leaves behind.
+harness-docker-testkit = { path = "../harness-docker-testkit" }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

@@ -1,0 +1,5 @@
+# Dependencies
+node_modules/
+
+# Production build (embedded into the harness-httpd binary)
+build/

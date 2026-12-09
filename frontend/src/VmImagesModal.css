@@ -1,0 +1,188 @@
+/* The VM media library's **form** (`VmImagesModal.jsx`): the upload of a new item (a file's bytes)
+   and the editor for one that is already in the library. There is no list here — every image, and the
+   toolbar that adds, edits and removes one, is the Virtual machines tab's (`VmPanel.jsx`) — so nothing
+   below styles a row or a selection. */
+
+.modal-overlay--vm-images {
+  z-index: 60;
+}
+
+.vm-images__scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.modal--vm-images {
+  position: relative;
+  width: min(64rem, 94vw);
+  max-height: 92vh;
+}
+
+.vm-images__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-height: 0;
+  /* The form scrolls when the viewport is short: it is the only thing in the dialog. */
+  overflow: auto;
+}
+
+.vm-images__add {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* The three doors (`VmImagesModal.jsx`): a segmented control above the form, so the source is a
+   choice made once and the shared fields below stay exactly where they are. */
+.vm-images__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.vm-images__source {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.vm-images__source:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+}
+
+.vm-images__source--on {
+  border-color: var(--accent, #58a6ff);
+  background: var(--bg-code);
+  color: var(--text);
+}
+
+.vm-images__section-title {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+}
+
+/* The form is the only thing in a 64rem-wide dialog, so it is a grid that fills it: the metadata
+   fields pair up instead of stacking in one column. One column while the window is narrow, two at
+   640px, more on a wide desktop (`specs/virtual-machine-front-end.md` → *The dialog that edits an
+   image*). */
+.vm-images__form {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: end;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg-code);
+}
+
+@media (min-width: 40rem) {
+  .vm-images__form {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}
+
+.vm-images__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+
+/* The fields that speak for the whole form rather than for one of its pairs — *Notes*, the file
+   picker, the address and path fields, the download's byte count, both progress bars, the submit,
+   and the two exits — each take the row. */
+.vm-images__field--wide,
+.vm-images__field--file,
+.vm-images__progress,
+.vm-images__transferred,
+.vm-images__form > .vm-images__submit,
+.vm-images__actions {
+  grid-column: 1 / -1;
+}
+
+.vm-images__field input,
+.vm-images__field select {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.4rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.vm-images__field--file input {
+  color: var(--text-soft);
+}
+
+.vm-images__progress {
+  width: 100%;
+  height: 0.5rem;
+}
+
+/* The download's own numbers, under its bar: the bar says how far along, this says how much. */
+.vm-images__transferred {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The upload form's one button: a row of its own, and no wider than the button (`justify-self`). */
+.vm-images__form > .vm-images__submit {
+  justify-self: start;
+}
+
+/* The form's own two exits: *Cancel* discards what has been typed (the form goes back to the item's
+   values), *Save details* patches the metadata. The dialog's × is the third one, and it closes. */
+.vm-images__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.vm-images__cancel {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.vm-images__submit {
+  padding: 0.35rem 0.8rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.vm-images__submit:disabled {
+  background: var(--bg-button);
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+
+/* What a save or an upload said, in the backend's own terms ("Uploaded debian.iso."). */
+.vm-images__notice {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+}

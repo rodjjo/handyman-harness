@@ -1,0 +1,28 @@
+[package]
+name = "harness-webfetch-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The web_fetch capability: fetch one http(s) URL and hand the model clean, sanitized Markdown under an untrusted-content banner, with SSRF-guarded, IP-pinned transport."
+
+[dependencies]
+harness-client = { path = "../harness-client" }
+harness-log = { path = "../harness-log" }
+harness-tools = { path = "../harness-tools" }
+futures = { workspace = true }
+reqwest = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["rt", "net", "time", "sync", "macros"] }
+
+# The HTML → GFM pipeline: htmd is a Rust port of Turndown (the converter the spec names), and
+# it consumes the same html5ever DOM the sanitizer walks, so there is exactly one parse.
+htmd = { workspace = true }
+html5ever = { workspace = true }
+markup5ever_rcdom = { workspace = true }
+encoding_rs = { workspace = true }
+
+[dev-dependencies]
+harness-client = { path = "../harness-client" }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

@@ -1,0 +1,146 @@
+/* The VM info dialog's own styles (`specs/virtual-machine-front-end.md` → *The dialog that shows the
+   VM info*). It borrows the modal shell from `sessions.css` and adds only what is its own: the
+   categorized rows inside the scrolling body. */
+
+/* Wider and taller than the default modal (28rem): the dialog exists to show *everything* about a
+   machine — a ports table, a disk's two sizes, a log tail — and the shell's narrow default would turn
+   every value into a wrapped column. */
+.modal--vm-info {
+  width: min(46rem, 92vw);
+  height: min(82vh, 48rem);
+}
+
+/* **The body is the scrolling region**, and the header (with the close control) is not. A flex item
+   defaults to `min-height: auto`, which lets the content push the body past the modal's `max-height`
+   instead of scrolling inside it — the repo's own note in `sessions.css` about the frame dialog. */
+.modal--vm-info .modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* The category blocks are spaced wider than the shell's default, because each of them is a group an
+   operator reads separately rather than the fields of one form. */
+.vm-info__body {
+  gap: 1.1rem;
+}
+
+.vm-info__category {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.vm-info__heading {
+  margin: 0;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.vm-info__subheading {
+  margin: 0.2rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vm-info__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  margin: 0;
+}
+
+/* One row is a two-column grid rather than a `display: contents` wrapper: a grid item per row keeps
+   the `<dt>`/`<dd>` semantics intact, which a `display: contents` wrapper is known to put at risk. */
+.vm-info__row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) 1fr;
+  gap: 0.2rem 0.75rem;
+  align-items: baseline;
+}
+
+.vm-info__term {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
+.vm-info__value {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.vm-info__empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* The port mappings (§4.3). The state column is the point of the table, so it is set apart and a
+   mapping that could not bind is coloured like the failure it is. */
+.vm-info__ports {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+
+.vm-info__ports th {
+  padding: 0.2rem 0.45rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 500;
+  text-align: left;
+}
+
+.vm-info__ports td {
+  padding: 0.25rem 0.45rem;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.vm-info__ports tr:last-child td {
+  border-bottom: none;
+}
+
+.vm-info__port--failed td {
+  color: var(--danger);
+}
+
+.vm-info__network {
+  margin: 0;
+  color: var(--text-soft);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+}
+
+.vm-info__failure {
+  margin: 0;
+  color: var(--danger-soft);
+  font-size: 0.8rem;
+}
+
+/* The machine's own last words: verbatim, so they keep their line breaks and stay readable when they
+   are long — and bounded, so a QEMU that repeats itself cannot make the dialog scroll forever. */
+.vm-info__log {
+  max-height: 14rem;
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg-code);
+  color: var(--text-soft);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

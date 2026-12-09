@@ -1,0 +1,22 @@
+[package]
+name = "harness-database"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Persistence for harness workspaces and their session history (YAML on disk)."
+
+[dependencies]
+serde = { workspace = true }
+serde_yaml = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { version = "1", features = ["v4"] }
+# Content-addressed names for MCP attachments (the same digest helper the workspace
+# instructions use for their dedup).
+sha1 = { workspace = true }
+harness-client = { path = "../harness-client" }
+harness-log = { path = "../harness-log" }
+# Event-sourced persistence: the on-disk session record carries the `Event` log
+# (the source of truth) which `harness-surface` replays to reconstruct the Surface.
+harness-surface = { path = "../harness-surface" }

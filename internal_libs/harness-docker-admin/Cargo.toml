@@ -1,0 +1,74 @@
+[package]
+name = "harness-docker-admin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The Docker API: the admin surface on its own port, the workspace's unix socket, and the one policy behind both."
+
+[dependencies]
+harness-log = { path = "../harness-log" }
+harness-docker-containers = { path = "../harness-docker-containers" }
+harness-docker-images = { path = "../harness-docker-images" }
+# The Dockerfile engine behind `POST /build` (§6.6, P5): the legacy builder, driven in process.
+harness-docker-build = { path = "../harness-docker-build" }
+harness-docker-network = { path = "../harness-docker-network" }
+axum = { workspace = true }
+tokio = { workspace = true, features = ["time", "io-util", "sync"] }
+# `tower::service_fn` is the connector `tonic` dials the workspace daemon's **unix socket** through.
+tower = { version = "0.5", features = ["util"] }
+# The admin port is TLS with a client certificate, which is what makes "full access" safe to expose;
+# hyper-util is how the harness serves every TLS connection (`harness-httpd`).
+hyper-util = { version = "0.1", features = ["server", "server-auto", "http1", "service", "tokio"] }
+# The `Upgrade: tcp` handshake `docker exec -i`/`-it` performs, and the `Upgrade: h2c` handshake the
+# BuildKit path performs: hyper's own upgrade handle, plus the HTTP/2 server and client the `/grpc`
+# proxy speaks to the client and to the workspace daemon.
+hyper = { version = "1", features = ["http1", "http2", "server", "client"] }
+tokio-rustls = "0.26"
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "logging", "std", "tls12"] }
+# `Created` as the seconds a Docker client reads, and a name for a create that named none.
+chrono = { workspace = true }
+uuid = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# `docker load` reads a body that is an archive of any size and `docker save` writes one: both are
+# streamed a chunk at a time (`Body::into_data_stream`, `Body::from_stream`) rather than held in memory,
+# which is what an image-sized body rules out.
+futures = { workspace = true }
+base64 = { workspace = true }
+# The **BuildKit gRPC client** for `POST /session` (`specs/buildkit-support.md` §4.1): the hijacked
+# connection is buildx's session gRPC *server*, and `buildkitd` reaches it through the
+# `Control.Session` bidi stream, so this side speaks the client half of that one RPC with `tokio`'s
+# io traits. `tokio-stream` turns the outbound byte channel into the request stream.
+tonic = { workspace = true }
+prost = { workspace = true }
+tokio-stream = { workspace = true }
+# The `/grpc` proxy reads the built image back out of the daemon's content store and frames it as the
+# OCI layout the store imports: `http-body-util` collects the solve answer (and lets the response keep
+# its gRPC trailers), and `tar` writes the layout.
+http-body-util = "0.1"
+tar = "0.4"
+
+# `SIGWINCH` to the helper holding an interactive exec's pty: the resize reaches the terminal inside the
+# container through it.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+# The scratch directories the live tests use, and the cleanup a killed run leaves behind.
+harness-docker-testkit = { path = "../harness-docker-testkit" }
+# The proxy's unit tests read a rebuilt gRPC answer's `is_end_stream`, which is `http_body`'s own trait
+# method: that bit is what makes a trailers-only answer end on its HEADERS frame.
+http-body = "1"
+# The socket fixture gives its manager the **production** network, so a published port (a workspace
+# gateway reservation, §13.8) is the real table rather than a double.
+harness-docker-network = { path = "../harness-docker-network" }
+harness-vm-network = { path = "../harness-vm-network" }
+tower = { version = "0.5", features = ["util"] }
+# The fixture image's layer is a real tar archive, so the store's own unpacker reads it.
+tar = "0.4"
+# The admin port's live test mints real certificates and connects as a real TLS client, so the mutual-TLS
+# refusal is measured rather than assumed.
+harness-tls = { path = "../harness-tls" }
+rustls-pemfile = "2"
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }

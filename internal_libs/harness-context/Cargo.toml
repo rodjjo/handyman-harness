@@ -1,0 +1,12 @@
+[package]
+name = "harness-context"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Dynamic context injection for the harness agent runtime: ordered system-prompt assembly with template interpolation, runtime-telemetry projection, workspace-instruction loading, and temporal clock anchoring."
+
+[dependencies]
+harness-surface = { path = "../harness-surface" }
+harness-agent-instructions = { workspace = true }
+chrono = { workspace = true }

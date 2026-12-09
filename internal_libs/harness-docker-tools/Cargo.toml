@@ -1,0 +1,26 @@
+[package]
+name = "harness-docker-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The agent's container tools: run, watch, stop and remove a container of a workspace, through the same policy the socket uses."
+
+[dependencies]
+harness-log = { path = "../harness-log" }
+harness-tools = { path = "../harness-tools" }
+harness-docker-containers = { path = "../harness-docker-containers" }
+harness-docker-images = { path = "../harness-docker-images" }
+harness-docker-admin = { path = "../harness-docker-admin" }
+# `image_build` runs the Dockerfile engine in process (§6.6): the same builder `POST /build` calls.
+harness-docker-build = { path = "../harness-docker-build" }
+serde_json = { workspace = true }
+# A name for a container a caller did not name, and the async spawn the start tool hands its wait to.
+uuid = { workspace = true }
+tokio = { workspace = true, features = ["rt", "macros"] }
+
+[dev-dependencies]
+# The scratch directories the live tests use, and the cleanup a killed run leaves behind.
+harness-docker-testkit = { path = "../harness-docker-testkit" }
+# The fixture image's layer is a real tar archive, and the tool tests drive the real manager.
+tar = "0.4"

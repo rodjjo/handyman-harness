@@ -1,0 +1,17 @@
+[package]
+name = "harness-skills"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The agent skills capability: workspace-scoped procedure packages discovered from disk, summarised in the session catalog, and loaded on demand by the `skill` tool."
+
+[dependencies]
+harness-client = { path = "../harness-client" }
+harness-database = { path = "../harness-database" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

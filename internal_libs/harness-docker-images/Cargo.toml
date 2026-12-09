@@ -1,0 +1,38 @@
+[package]
+name = "harness-docker-images"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The container image store: content-addressed blobs and a catalogue of documents under <db>/container-images."
+
+[dependencies]
+harness-log = { path = "../harness-log" }
+# `${VAR}` in a registry credential expands from the harness **process** with the same rule a workspace
+# variable and a provider's `api_key` use — one implementation of that small language, not a second.
+harness-database = { path = "../harness-database" }
+# Content addressing is the whole idea (`specs/feature-sandboxed-containers.md` §4.1): a blob's name is
+# the SHA-256 of its bytes, so a re-pull costs nothing and a corrupt blob is detectable.
+sha2 = { workspace = true }
+serde = { workspace = true }
+serde_yaml = { workspace = true }
+# `pulled_at` and the comparison a moved tag is decided by.
+chrono = { workspace = true }
+# The temporary file a blob lands in before it is renamed into place (same directory, same filesystem).
+uuid = { workspace = true }
+# `docker save`/`docker load` (§6.6, P5): an archive is a **tar of files**, read and written here.
+tar = "0.4"
+# A legacy archive's `layer.tar` is uncompressed, so a gzip layer is inflated on the way out — pure-Rust
+# inflate, the backend the layer unpacker already uses, so no C zlib enters the build.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+# The registry v2 API over HTTPS (the same async client the rest of the harness uses).
+reqwest = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+# The scratch directories the live tests use, and the cleanup a killed run leaves behind.
+harness-docker-testkit = { path = "../harness-docker-testkit" }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+# A scripted registry v2 server on loopback, so a pull is tested against real HTTP and real digests
+# rather than against a mock of our own client.
+axum = { workspace = true }

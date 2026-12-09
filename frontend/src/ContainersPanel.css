@@ -1,0 +1,305 @@
+/* The **Containers** tab of the right notebook (`specs/feature-sandboxed-containers.md` §8.3): the
+   sibling of `VmPanel.css`, and deliberately the same shape — inner sub-tabs, a toolbar of icon buttons
+   with hints **outside** the body, and one list that is the only thing that grows and scrolls. The
+   actions belong to the selected row, so they stay reachable however long the list is. */
+
+.containers {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  gap: 0.5rem;
+}
+
+/* The inner notebook: the same shape as the outer one's tabs, one size down. */
+.containers__tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.containers__tab {
+  padding: 0.3rem 0.6rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.containers__tab--active {
+  color: var(--text);
+  border-bottom-color: var(--accent, #6aa9ff);
+}
+
+/* The toolbar: icon buttons with hints, and a summary of the list they act on. It sits *outside* the
+   scrolling body, which is what the operator asked for — "outside the list at the top button to stop
+   and remove the selected container of the workspace". */
+.containers__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+
+.containers__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.containers__action:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.containers__action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.containers__action--danger:hover:not(:disabled) {
+  color: var(--danger, #d05a5a);
+  border-color: var(--danger, #d05a5a);
+}
+
+.containers__summary {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The pull form is the Images list's add-affordance: above the body, so it is never scrolled away. */
+.containers__pull {
+  display: flex;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+}
+
+.containers__pull-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--text);
+  padding: 0.2rem 0.45rem;
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.containers__pull-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--text);
+  padding: 0.2rem 0.55rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.containers__pull-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The BuildKit builder: the workspace's own rootless daemon, started from this tab by an image
+   administrator. It sits under the pull form, above the list, and prints the buildx line when it is up. */
+.containers__buildkit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.containers__buildkit-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.containers__buildkit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.containers__buildkit-command {
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+}
+
+.containers__error {
+  margin: 0;
+  color: var(--danger, #d05a5a);
+  font-size: 0.78rem;
+}
+
+.containers__notice {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* The list is the only thing that scrolls: it borrows the height the panel was given. */
+.containers__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg-panel);
+}
+
+.containers__list {
+  margin: 0;
+  padding: 0.2rem;
+  list-style: none;
+}
+
+/* **The name, the state and the command line**, in two lines: the panel is narrow, and a container
+   carries more than a name. The row is a button, so it is selectable and reachable by keyboard; the
+   toolbar above acts on whatever is selected. */
+.containers__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  width: 100%;
+  padding: 0.3rem 0.45rem;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The first line: the state dot leads (the shape the session list uses), then the name, then the age. */
+.containers__line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.containers__row:hover {
+  background: var(--bg-elevated);
+}
+
+.containers__row--active {
+  background: var(--bg-elevated);
+  outline: 1px solid var(--border-strong);
+}
+
+/* An image in the store this workspace is **not allowed to run**: still listed (the store is the
+   deployment's), dimmed and not selectable, with the reason in the row's own hint. */
+.containers__row--not-allowed {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.containers__row--not-allowed:hover {
+  background: none;
+}
+
+.containers__row--not-allowed .containers__name {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+}
+
+.containers__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.containers__age {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.containers__meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* The state is a dot with no text: the theme's own status colours say it, and the tooltip and the
+   accessible name say it in words. */
+.containers__chip {
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.containers__chip--running {
+  background: var(--ok);
+}
+
+.containers__chip--exited,
+.containers__chip--dead {
+  background: var(--danger, #d05a5a);
+}
+
+.containers__log {
+  margin: 0.15rem 0.45rem 0.4rem;
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-elevated);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.containers__empty {
+  margin: 0;
+  padding: 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.containers__empty code {
+  font-size: 0.75rem;
+}

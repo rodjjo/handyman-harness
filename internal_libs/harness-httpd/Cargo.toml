@@ -1,0 +1,86 @@
+[package]
+name = "harness-httpd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "A tiny HTTP server that hosts the offline frontend plus the harness chat API and websocket."
+
+[dependencies]
+axum = { workspace = true, features = ["ws"] }
+tokio = { workspace = true, features = ["sync", "fs", "io-util", "time"] }
+include_dir = { workspace = true }
+mime_guess = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+futures = { workspace = true }
+reqwest = { workspace = true }
+harness-config = { path = "../harness-config" }
+# The harness serves HTTPS only: this crate loads the certificate/key pair and wraps every accepted
+# connection in TLS (`rustls`, through `tokio-rustls`), with `hyper-util` serving HTTP/1.1 and 2 on
+# the decrypted stream (axum's own `serve` has no TLS listener).
+harness-tls = { path = "../harness-tls" }
+tokio-rustls = { version = "0.26", default-features = false, features = ["logging", "tls12", "aws-lc-rs"] }
+hyper-util = { version = "0.1", features = ["server", "server-auto", "http1", "http2", "service", "tokio"] }
+harness-skills = { workspace = true }
+harness-mcp = { workspace = true }
+harness-client = { path = "../harness-client" }
+harness-database = { path = "../harness-database" }
+harness-log = { path = "../harness-log" }
+# The shared path policy the agent's tools are confined by.
+harness-sandbox = { path = "../harness-sandbox" }
+# The workspace's virtual machines (specs/qemu-vms-specs.md): the media library, the target disks,
+# the QEMU argv, the manager and the console.
+harness-qemu = { path = "../harness-qemu" }
+# The container image catalogue, for the workspace dialog's image table: reading it needs no
+# privileges and no manager — it is a directory of documents and blobs under the database.
+harness-docker-images = { path = "../harness-docker-images" }
+# The container feature's manager and its Docker API: the hub owns the deployment's manager (as it owns
+# the machine manager) and serves a workspace's container socket from its own API surface.
+harness-docker-containers = { path = "../harness-docker-containers" }
+harness-docker-network = { path = "../harness-docker-network" }
+harness-docker-admin = { path = "../harness-docker-admin" }
+harness-docker-build = { path = "../harness-docker-build" }
+# A graphical machine's screen: the RFB relay a viewer is proxied onto (`specs/qemu-vms-specs.md` §6.2).
+harness-vm-display = { path = "../harness-vm-display" }
+# The scratch name an upload streams into before it is adopted.
+uuid = { workspace = true }
+# The session's screen: our own framebuffer and RFB server (see specs/harness-display.md).
+harness-display = { path = "../harness-display" }
+harness-surface = { path = "../harness-surface" }
+harness-metering = { path = "../harness-metering" }
+harness-compaction = { path = "../harness-compaction" }
+harness-context = { path = "../harness-context" }
+# `SessionEngine::now_utc` hands the caller the session clock's instant (a `DateTime<Utc>`):
+# the clock type already crosses this crate's API through `harness_context::Clock`, and the
+# system prompt's date line is composed from it.
+chrono = { workspace = true }
+harness-goals = { path = "../harness-goals" }
+harness-todo-tools = { path = "../harness-todo-tools" }
+harness-user-question = { path = "../harness-user-question" }
+harness-jobs = { path = "../harness-jobs" }
+# Preparing an uploaded image for vision input (the size bound, the re-encode) and decoding the
+# base64 the composer sends.
+harness-images = { path = "../harness-images" }
+base64 = { workspace = true }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+# The notebook tests run a container for real, so their fixture image needs a real layer: a tar.
+tar = "0.4"
+# The HTTPS integration test generates its own pair with the helper's engine and connects as a real
+# TLS client (rustls through tokio-rustls — the same crates the server side uses).
+harness-tls = { path = "../harness-tls" }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "logging", "std", "tls12"] }
+rustls-pemfile = "2"
+# The image-upload tests build real PNGs to send through the router.
+image = { version = "0.25", default-features = false, features = ["png"] }
+# The throughput tests inject a clock they advance by hand, so a rate can be measured without
+# sleeping (the engine stamps each streamed delta with `harness_context::Clock`).
+chrono = { workspace = true }
+# The /ws/vnc test connects as a real WebSocket client (already in the tree via axum's ws).
+tokio-tungstenite = { version = "0.29", features = ["connect"] }
+
+# `PR_SET_PDEATHSIG` for the desktop's two processes: they must not outlive the harness.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

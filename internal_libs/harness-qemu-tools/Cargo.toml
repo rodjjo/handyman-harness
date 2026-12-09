@@ -1,0 +1,21 @@
+[package]
+name = "harness-qemu-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The agent's virtual-machine tools: create a workspace machine and drive its tty."
+
+[dependencies]
+harness-tools = { path = "../harness-tools" }
+harness-qemu = { path = "../harness-qemu" }
+# The key vocabulary and capture type the display tools speak (`specs/qemu-vms-specs.md` §6.2).
+harness-vm-display = { path = "../harness-vm-display" }
+# The display tools wait between clicks and between typed characters, so their bodies are async.
+tokio = { workspace = true, features = ["time"] }
+harness-log = { path = "../harness-log" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

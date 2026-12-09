@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Handyman Harness">
+  <!--
+    The Handyman Harness mark: a worker holding a hammer, on the app's accent plate.
+
+    A *worker* — a bust (head, neck, shoulders), not a full figure: at 16px in a tab, legs and an
+    arm turn to mush, while a bust plus a tool still reads as a person who works with their hands.
+
+    The hammer is **cut out of the figure** (a mask) rather than drawn beside it: on a solid plate,
+    negative space keeps the tool at full contrast, where a white tool on a white figure would
+    simply merge. It is held across the chest at 45° — handle low-left where a hand would grip it,
+    head up-right — entirely inside the torso, so the cut never breaks the silhouette.
+
+    A hammer, not a mallet: the head has a flat striking face at one end and a shorter rounded peen
+    at the other, which is what says "hammer" even at 16px rather than a plain block.
+
+    Laid out on exact geometry, centred on the 64px plate:
+      figure   x 17..47   y 10..54          (centre 32, 32)
+      head     cx 32  cy 17  r 7            (10..24)
+      neck     x 29.5..34.5  y 21.5..28.5
+      torso    x 17..47  y 27..54  rx 9
+      hammer   rotate(45) about (32, 41), in local (upright) coordinates:
+                 head   x -6..6   y -10..-3  rx 1.8   (face at the right)
+                 peen   x -8..-6  y -9..-4   rx 1
+                 handle x -2.5..2.5  y -3..12 rx 2.5
+               → world bbox x 21.7..43.3, y 29..51.3: inside the torso with 9.5px to the head
+  -->
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#63b0ff"/>
+      <stop offset="1" stop-color="#2f6fd0"/>
+    </linearGradient>
+    <!-- The hammer, as a hole in the figure. -->
+    <mask id="grip">
+      <rect width="64" height="64" fill="#fff"/>
+      <g transform="translate(32 41) rotate(45)" fill="#000">
+        <rect x="-6" y="-10" width="12" height="7" rx="1.8"/>
+        <rect x="-8" y="-9" width="2" height="5" rx="1"/>
+        <rect x="-2.5" y="-3" width="5" height="15" rx="2.5"/>
+      </g>
+    </mask>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="url(#plate)"/>
+
+  <g mask="url(#grip)" fill="#fff">
+    <circle cx="32" cy="17" r="7"/>
+    <rect x="29.5" y="21.5" width="5" height="7"/>
+    <rect x="17" y="27" width="30" height="27" rx="9"/>
+  </g>
+</svg>

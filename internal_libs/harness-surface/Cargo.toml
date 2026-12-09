@@ -1,0 +1,13 @@
+[package]
+name = "harness-surface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Append-only event log, the Surface projection, replay-deterministic reconstruction, and resolve for the harness agent runtime."
+
+[dependencies]
+harness-client = { path = "../harness-client" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }

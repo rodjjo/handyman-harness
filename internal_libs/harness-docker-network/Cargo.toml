@@ -1,0 +1,12 @@
+[package]
+name = "harness-docker-network"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The containers' place on the machines' network: a leased address, a tap on the relay, and the name a workspace resolves."
+
+[dependencies]
+harness-log = { path = "../harness-log" }
+harness-docker-containers = { path = "../harness-docker-containers" }
+harness-vm-network = { path = "../harness-vm-network" }

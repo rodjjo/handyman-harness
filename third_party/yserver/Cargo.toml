@@ -1,0 +1,44 @@
+# The vendored `yserver` crates — see specs/harness-display.md §4.
+#
+# This is a *fork snapshot*, not a submodule and not a dependency on the upstream repository:
+# the two crates we build on live in this tree so we can optimize them as we go (the spec's §4.2).
+# `UPSTREAM` records the exact commit this snapshot came from, `TRIM.md` records what we removed
+# or deliberately kept, and `PATCHES.md` records every local change.
+#
+# It is an independent workspace on purpose: our own workspace `exclude`s it, so
+# `cargo test --workspace` at the repository root does not build 133k lines of X server unless
+# `harness-display` depends on it (which it does from S1b on, by path).
+#
+# Compared with upstream's root manifest this drops every dependency the `yserver` binary crate
+# needs (ash, drm, gbm, gpu-allocator, input, nix, udev, xkbcommon, freetype) — those belong to
+# the KMS/Vulkan backend we are not taking (§4.4). `xkbcommon` returns in S1b through
+# `harness-display` for the keymap compiler (see `taken-from-kms/xkb.rs`).
+
+[workspace]
+resolver = "3"
+members = ["crates/yserver-protocol", "crates/yserver-core"]
+
+[workspace.package]
+version = "1.5.1"
+edition = "2024"
+repository = "https://github.com/joske/yserver"
+license = "MIT"
+
+[workspace.dependencies]
+crossbeam-channel = "0.5"
+libc = "0.2"
+log = "0.4"
+mio = { version = "1", features = ["net", "os-ext", "os-poll"] }
+yserver-core = { path = "crates/yserver-core", default-features = false }
+yserver-protocol = { path = "crates/yserver-protocol", default-features = false }
+
+# Upstream's lints, minus the ones about crates we do not vendor. They exist because X11
+# protocol encoders take one parameter per wire field, and because the parser walks fixed-size
+# wire records in place.
+[workspace.lints.clippy]
+too_many_arguments = "allow"
+chunks_exact_to_as_chunks = "allow"
+
+# Keep DWARF unwind info in release builds (`perf record --call-graph dwarf`), as upstream does.
+[profile.release]
+debug = "line-tables-only"

@@ -1,0 +1,14 @@
+[package]
+name = "harness-compaction"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Two-stage context compression (deterministic tool-result pruning + model range compaction) with a compaction lock, tool-pairing invariant, and shrink verification."
+
+[dependencies]
+harness-client = { path = "../harness-client" }
+harness-surface = { path = "../harness-surface" }
+harness-metering = { path = "../harness-metering" }
+serde = { workspace = true }
+uuid = { workspace = true }

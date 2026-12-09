@@ -1,0 +1,19 @@
+[package]
+name = "harness-filesystem-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Filesystem tool implementations (e.g. read_file) for the harness."
+
+[dependencies]
+harness-tools = { path = "../harness-tools" }
+harness-log = { path = "../harness-log" }
+# The shared path policy: the in-process check is the twin of the Landlock ruleset the
+# bash tools run under.
+harness-sandbox = { path = "../harness-sandbox" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+# The applied-change hunks a `write`/`edit` reports as result metadata.
+similar = { workspace = true }

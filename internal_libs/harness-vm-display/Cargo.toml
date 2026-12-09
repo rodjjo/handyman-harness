@@ -1,0 +1,17 @@
+[package]
+name = "harness-vm-display"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "A VM's screen: an RFB client for QEMU's own VNC server, the capture it returns, and the relay a browser watches."
+
+[dependencies]
+tokio = { workspace = true, features = ["io-util", "sync", "time"] }
+harness-log = { path = "../harness-log" }
+# The PNG a `vm_screenshot` writes into the workspace (the same encoder and feature set the
+# desktop's `screen_capture` uses, so both pictures are the same kind of file).
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "sync", "time", "macros", "rt-multi-thread"] }

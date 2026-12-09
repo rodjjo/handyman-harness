@@ -1,0 +1,22 @@
+[package]
+name = "harness-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "A client for an OpenAI-compatible agent service plus a tool registry for the harness."
+
+[dependencies]
+tokio = { workspace = true, features = ["time", "sync", "macros", "rt-multi-thread"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# "stream" enables `Response::bytes_stream()` for SSE chat-completion streaming.
+# "rustls-tls" enables https agent endpoints.
+reqwest = { workspace = true, features = ["stream"] }
+futures = { workspace = true }
+bytes = { workspace = true }
+harness-config = { path = "../harness-config" }
+harness-tools = { path = "../harness-tools" }
+harness-log = { path = "../harness-log" }
+# Inlining a stored image attachment as the `data:` URL the provider expects.
+base64 = { workspace = true }

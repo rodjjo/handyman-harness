@@ -1,0 +1,37 @@
+[package]
+name = "harness-display"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The session's screen: a framebuffer we own, and the RFB/noVNC server that serves it."
+
+[dependencies]
+tokio = { workspace = true, features = ["io-util", "sync", "time"] }
+# ZRLE (and later Tight) compress the tile stream with zlib. The pure-Rust backend keeps the
+# harness free of a C zlib dependency.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+harness-log = { path = "../harness-log" }
+# The vendored core traces through the `log` facade; our backend and the ported XKB replies join it,
+# so `RUST_LOG` sees one stream (harness-log installs the backend in production).
+log = "0.4"
+# The X server core we vendored and fork (spec §4.2): the protocol, the loop, the resources.
+yserver-core = { path = "../../third_party/yserver/crates/yserver-core" }
+yserver-protocol = { path = "../../third_party/yserver/crates/yserver-protocol" }
+# Core fonts (`ListFonts`, `OpenFont`, `ImageText8`, `PolyText8`): the same two libraries upstream's
+# KMS backend uses, and the ones `Xvfb` itself needs. fontconfig turns the name a client asks for
+# ("fixed", "6x13", an XLFD) into a file; freetype rasterizes its glyphs with the 1-bit metrics the
+# X11 core protocol reports.
+fontconfig = "0.11"
+freetype-rs = "0.36"
+# XKB: the keymap a client asks about (`XkbGetMap`, `XkbGetState`, `XkbGetNames`) and the modifier
+# state that travels with key events. libxkbcommon compiles the layout from the system's xkb-data,
+# which is the same source `Xvfb` uses; the wire conversion is `xserver/xkb.rs`.
+xkbcommon = "0.9"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "sync", "time", "macros", "rt-multi-thread"] }
+# The vendored core traces every request it handles through `log`. A development probe can turn
+# that on (`RUST_LOG=yserver_core=debug`) to see exactly what a client asks our backend for —
+# which is how the drawing milestones are scoped. Nothing in a shipped path needs it.
+env_logger = "0.11"

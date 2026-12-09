@@ -1,0 +1,18 @@
+[package]
+name = "harness-todo-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The agent's task-list tool (`todo_write`): whole-list snapshots recorded on the event-sourced session log, with the schema, validation and log invariants the spec requires."
+
+[dependencies]
+harness-surface = { path = "../harness-surface" }
+harness-client = { path = "../harness-client" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+harness-log = { path = "../harness-log" }
+
+[dev-dependencies]
+tokio = { workspace = true }

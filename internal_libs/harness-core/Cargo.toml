@@ -1,0 +1,61 @@
+[package]
+name = "harness-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Orchestrates the harness: manages config, client, tools, and the httpd session over an injected factory."
+
+[dependencies]
+uuid = { workspace = true }
+# The GPU ceiling (`--gpu-classes`) is parsed with the sandbox's own vocabulary, so a typo fails
+# the boot in one place and a workspace switch can never reach a class the sandbox does not know.
+harness-sandbox = { path = "../harness-sandbox" }
+tokio = { workspace = true, features = ["sync"] }
+futures = { workspace = true }
+harness-config = { path = "../harness-config" }
+harness-client = { path = "../harness-client" }
+harness-tools = { path = "../harness-tools" }
+harness-httpd = { path = "../harness-httpd" }
+harness-goals = { workspace = true }
+harness-todo-tools = { workspace = true }
+harness-user-question = { workspace = true }
+harness-jobs = { workspace = true }
+harness-skills = { workspace = true }
+harness-mcp = { workspace = true }
+harness-database = { path = "../harness-database" }
+harness-log = { path = "../harness-log" }
+harness-surface = { path = "../harness-surface" }
+harness-metering = { path = "../harness-metering" }
+harness-compaction = { path = "../harness-compaction" }
+harness-context = { path = "../harness-context" }
+harness-filesystem-tools = { path = "../harness-filesystem-tools" }
+harness-bash-tools = { path = "../harness-bash-tools" }
+harness-display-tools = { path = "../harness-display-tools" }
+# The workspace's virtual machines (specs/qemu-vms-specs.md) and the tools that drive them.
+harness-qemu = { path = "../harness-qemu" }
+# The container feature (`specs/feature-sandboxed-containers.md`): the manager the deployment owns, the
+# network it joins, the store its images live in, and the tools its sessions get.
+harness-docker-images = { path = "../harness-docker-images" }
+harness-docker-containers = { path = "../harness-docker-containers" }
+harness-docker-network = { path = "../harness-docker-network" }
+harness-docker-admin = { path = "../harness-docker-admin" }
+harness-docker-tools = { path = "../harness-docker-tools" }
+harness-qemu-tools = { path = "../harness-qemu-tools" }
+harness-webfetch-tools = { workspace = true }
+# The tool-call `arguments` are JSON; the touched-path extraction parses them. `serde` derives the
+# admin endpoint's wire shape (the front end prints the `docker context create` line).
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The mutual-TLS configuration of the container admin port (§6.1).
+harness-tls = { path = "../harness-tls" }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util"] }
+axum = { workspace = true }
+# The front-API test drives the real axum router with `oneshot`.
+tower = { version = "0.5", features = ["util"] }
+# Tests build a path policy for directly-registered filesystem tools.
+# (The server is TLS-only, so every test that builds a `HarnessCore` needs a certificate pair; the
+# tests generate one with the same helper an operator runs — now a normal dependency as well, because
+# the admin port needs the CA at run time.)

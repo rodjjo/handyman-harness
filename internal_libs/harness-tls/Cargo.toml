@@ -1,0 +1,34 @@
+[package]
+name = "harness-tls"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "TLS for the harness's own server: the certificate helper tool, and loading the pair the server presents."
+
+[dependencies]
+# Certificate generation: a local CA plus a server certificate it signs, with the SANs an operator's
+# browser needs for `127.0.0.1`/`localhost`. `rcgen` builds the DER; the rustls provider already in
+# this tree (aws-lc-rs) does the cryptography, so no second crypto backend is compiled in.
+# `x509-parser` is what lets rcgen read the CA back off disk, which minting a **client** certificate
+# needs: the admin surface's authorization is a certificate signed by this deployment's own CA, and the
+# CA is not re-derived — a second CA would be a second thing to trust.
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "pem", "aws_lc_rs", "x509-parser"] }
+# The server side: rustls is the TLS implementation the harness already builds (the agent client
+# speaks https with it).
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "logging", "std", "tls12"] }
+rustls-pemfile = "2"
+# Calendar arithmetic for the certificates' validity windows.
+time = "0.3"
+# The fingerprint the helper prints (SHA-256 over the certificate's DER).
+sha2 = { workspace = true }
+# The helper tool's flags (`handyman-cert`).
+clap = { workspace = true }
+# Where the server looks for its pair by default — the same database directory the rest of the
+# harness resolves, so `handyman-cert` with no arguments writes where the server reads.
+harness-config = { path = "../harness-config" }
+harness-log = { path = "../harness-log" }
+
+[[bin]]
+name = "handyman-cert"
+path = "src/bin/handyman-cert.rs"

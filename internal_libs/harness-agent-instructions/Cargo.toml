@@ -1,0 +1,13 @@
+[package]
+name = "harness-agent-instructions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Repository instructions (`AGENTS.md` and friends) as durable, sourced, byte-budgeted context: root-to-cwd discovery, SHA-1 dedup, framing, and touch-driven reconciliation."
+
+[dependencies]
+harness-log = { path = "../harness-log" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha1 = { workspace = true }

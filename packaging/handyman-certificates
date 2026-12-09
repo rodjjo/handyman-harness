@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# handyman-certificates — the certificate helper of an installed deployment.
+#
+# Two jobs, one command: mint the pair the server serves (again, for a name other than this machine),
+# and export the bundle an operator's `docker` client needs for the container admin port. The program
+# underneath is `bin/handyman-cert`; this adds the deployment's own paths, so nothing has to be
+# remembered twice, and prints the `docker context create` line an export needs.
+#
+#   handyman-certificates                          what this deployment has now, and where
+#   handyman-certificates --host harness.local     serve that name too (the default names and the
+#                                                  deployment's CA are kept; restart the harness after)
+#   handyman-certificates --host 192.168.1.5
+#   handyman-certificates --client laptop          export a docker client bundle into this directory
+#   handyman-certificates --client laptop --out ~/harness-client
+#   handyman-certificates --client laptop --admin-host 192.168.1.5 --admin-port 2376
+#
+# The server pair lives in `<deployment>/database/tls`; `ca.pem` there is the file a browser must trust
+# to accept `https://127.0.0.1:8385` without a warning, and the client certificate is signed by it —
+# never by a second authority, which is why an export copies the CA instead of making one.
+set -euo pipefail
+
+SELF="$(readlink -f "$0")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+CERT="$ROOT/bin/handyman-cert"
+DB="${HANDYMAN_DATABASE_DIR:-${RDH_DATABASE_DIR:-$ROOT/database}}"
+
+usage() {
+    sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
+}
+
+if [ ! -x "$CERT" ]; then
+    echo "handyman-certificates: $CERT is missing — is this an extracted tarball?" >&2
+    exit 1
+fi
+
+mode=""
+client=""
+out=""
+hosts=()
+force=0
+admin_host="${HANDYMAN_ADMIN_HOST:-127.0.0.1}"
+admin_port="${HANDYMAN_DOCKER_PORT:-${RDH_DOCKER_PORT:-2376}}"
+
+if [ "$#" -eq 0 ]; then
+    # No arguments is the status: what this deployment has, and the two commands that change it.
+    echo "handyman-certificates — the deployment in $ROOT"
+    echo
+    if [ -f "$DB/tls/cert.pem" ]; then
+        echo "  server pair: $DB/tls"
+        for file in cert.pem key.pem ca.pem ca-key.pem; do
+            [ -f "$DB/tls/$file" ] && printf '    %-12s %s\n' "$file" "$(sha256sum "$DB/tls/$file" | cut -d' ' -f1)"
+        done
+        echo
+        echo "  trust it in a browser:  $DB/tls/ca.pem"
+    else
+        echo "  no server pair yet: $DB/tls is empty. Start the harness once ('handyman'), which mints one,"
+        echo "  or mint it here with --host <name>."
+    fi
+    echo
+    echo "  handyman-certificates --host <name> [--force]     mint the server pair for another name"
+    echo "  handyman-certificates --client <name> [--out DIR] export a docker client bundle"
+    exit 0
+fi
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --host)
+            [ "$#" -ge 2 ] || { echo "handyman-certificates: --host needs a name" >&2; exit 2; }
+            hosts+=("$2")
+            shift 2
+            ;;
+        --client)
+            [ "$#" -ge 2 ] || { echo "handyman-certificates: --client needs a name" >&2; exit 2; }
+            mode="client"
+            client="$2"
+            shift 2
+            ;;
+        --out)
+            [ "$#" -ge 2 ] || { echo "handyman-certificates: --out needs a directory" >&2; exit 2; }
+            out="$2"
+            shift 2
+            ;;
+        --admin-host)
+            [ "$#" -ge 2 ] || { echo "handyman-certificates: --admin-host needs an address" >&2; exit 2; }
+            admin_host="$2"
+            shift 2
+            ;;
+        --admin-port)
+            [ "$#" -ge 2 ] || { echo "handyman-certificates: --admin-port needs a number" >&2; exit 2; }
+            admin_port="$2"
+            shift 2
+            ;;
+        --force) force=1; shift ;;
+        -h | --help) usage; exit 0 ;;
+        *)
+            echo "handyman-certificates: unknown option '$1' (try --help)" >&2
+            exit 2
+            ;;
+    esac
+done
+
+if [ "$mode" = client ]; then
+    # An **export**: the pair plus the deployment's CA (a client cannot verify the server without it)
+    # and the instructions, written where the operator asked — this directory by default. The helper
+    # refuses to mix a fresh pair into a folder that already holds a `ca.pem`, which is what --force
+    # is for.
+    out="${out:-$PWD}"
+    args=(--client "$client" --out-dir "$out" --ca-dir "$DB/tls" --admin-host "$admin_host" --admin-port "$admin_port")
+    [ "$force" = 1 ] && args+=(--force)
+    "$CERT" "${args[@]}"
+    exit 0
+fi
+
+# The server pair. `--host` may be repeated; the default names are always in it, so this only ever
+# *adds* a name. `--keep-ca` is what makes that safe: the leaf is re-signed by the **same** CA, so a
+# browser that trusted this deployment and a `docker` client certificate signed by it both go on
+# working. (A new CA would invalidate every one of them, which is why this never mints one.)
+if [ ! -f "$DB/tls/ca-key.pem" ]; then
+    echo "handyman-certificates: no certificate authority in $DB/tls yet." >&2
+    echo "  Start the harness once ('handyman') so it mints the deployment's CA and server pair, then" >&2
+    echo "  run this again to add a name." >&2
+    exit 2
+fi
+args=(--database-dir "$DB" --keep-ca)
+if [ -f "$DB/tls/cert.pem" ]; then
+    # There is a server certificate to replace; keeping the CA is the point, so the replacement is
+    # expected rather than something to confirm twice.
+    args+=(--force)
+fi
+for host in "${hosts[@]}"; do
+    args+=(--host "$host")
+done
+"$CERT" "${args[@]}"
+echo
+echo "The CA is unchanged: browsers that trusted $DB/tls/ca.pem and docker client certificates signed"
+echo "by it keep working. The harness serves the new certificate after it restarts: stop it, then run"
+echo "'handyman' again."

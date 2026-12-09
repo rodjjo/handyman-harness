@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# handyman — start the harness of an installed deployment (`~/handyman-harness`).
+#
+# Everything the deployment needs is beside this script: `bin/` holds the server, its helpers, the
+# BuildKit trio and the QEMU the machines run on; `database/` is the deployment's own state (the TLS
+# pair, sessions, container images, VM disks). Both are found from this script's **own** path — through
+# the `~/.local/bin/handyman` symlink the installer made — so it works from any directory and moves
+# with the folder.
+#
+#   handyman                          https://127.0.0.1:8385, container admin port 2376
+#   handyman --port 9000              any flag `handyman-harness` takes is passed through
+#   HANDYMAN_PORT=9000 handyman       the same, without repeating it
+#   HANDYMAN_DOCKER_PORT=0 handyman   serve no container admin port at all
+#
+# The defaults are handed over as the harness's own **environment** variables (`RDH_PORT`, …) rather
+# than as flags, so a flag on this command line is never a duplicate: the harness reads a flag first,
+# then the environment, then its config file — which is exactly the precedence an operator expects
+# from `handyman --port 9000`.
+#
+# The first run mints the deployment's TLS pair into `database/tls` (`handyman-cert`): the server has no
+# plaintext mode and refuses to start without one. The pair is minted for `localhost`, `127.0.0.1` and
+# `::1`. To open the front end from **another machine**, mint one for the name you will type there —
+# `handyman-certificates --host the-name` — or reach it over an SSH tunnel; a browser refuses a
+# certificate that is not valid for the name in the address bar, which is the whole point of one.
+set -euo pipefail
+
+# Through the symlink: `readlink -f` is what makes `~/.local/bin/handyman` find its own tree.
+SELF="$(readlink -f "$0")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+BIN="$ROOT/bin"
+
+if [ ! -x "$BIN/handyman-harness" ]; then
+    echo "handyman: $BIN/handyman-harness is missing — is this an extracted tarball?" >&2
+    exit 1
+fi
+
+# The bundle's own programs first: `buildkitd`, `buildctl` and `rootlesskit` are looked up on `PATH`
+# (the supervisor is built for "the sibling binary in an installed deployment"), and the sandbox helper
+# is in here too. `RDH_QEMU_DIR` says the same for QEMU, which is the point of shipping one: a QEMU
+# installed on this host can never be the QEMU a machine runs on.
+export PATH="$BIN:$PATH"
+export RDH_QEMU_DIR="${RDH_QEMU_DIR:-$BIN}"
+export RDH_DATABASE_DIR="${HANDYMAN_DATABASE_DIR:-${RDH_DATABASE_DIR:-$ROOT/database}}"
+export RDH_IP="${HANDYMAN_HOST:-${RDH_IP:-127.0.0.1}}"
+export RDH_PORT="${HANDYMAN_PORT:-${RDH_PORT:-8385}}"
+export RDH_DOCKER_PORT="${HANDYMAN_DOCKER_PORT:-${RDH_DOCKER_PORT:-2376}}"
+
+mkdir -p "$RDH_DATABASE_DIR"
+
+if [ ! -f "$RDH_DATABASE_DIR/tls/cert.pem" ] || [ ! -f "$RDH_DATABASE_DIR/tls/key.pem" ]; then
+    echo "handyman: first run — minting this deployment's TLS pair in $RDH_DATABASE_DIR/tls"
+    "$BIN/handyman-cert" --database-dir "$RDH_DATABASE_DIR"
+fi
+
+# `exec`, so the harness is the process that gets the terminal's signals: Ctrl-C and a `systemd`
+# `stop` reach it directly, and its own shutdown sweep (containers, BuildKit daemons) runs.
+exec "$BIN/handyman-harness" "$@"

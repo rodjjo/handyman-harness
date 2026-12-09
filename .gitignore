@@ -1,0 +1,37 @@
+# Dependencies
+target/
+
+# Secrets and local configuration
+.env
+.env.*
+/config.yml
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Local runtime state
+harness-db/
+database/
+*.log
+*.sqlite
+*.db
+
+# Generated documentation
+/doc
+
+# Backup files
+**/*.rs.bk
+
+# OS / editor cruft
+.DS_Store
+.idea/
+.vscode/
+
+# Scratch / temporary workspace (see AGENTS.md)
+temp/
+
+# Python bytecode from running the scripts in place.
+__pycache__/
+*.pyc

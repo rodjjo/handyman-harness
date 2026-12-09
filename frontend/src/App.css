@@ -1,0 +1,1492 @@
+.app {
+  /* Fill the viewport in both axes, so the layout is driven by the window size
+     and never by the conversation's content (the center panel used to grow/shrink
+     as text arrived). */
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+}
+
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: 46rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem);
+  box-sizing: border-box;
+}
+
+.chat__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+
+.chat__messages {
+  list-style: none;
+  margin: 0;
+  /* No inline padding: the rows are as wide as the list, and the shades they carry are meant to
+     reach the panel's edges (see `.msg--turn-*`). The prose clears the scrollbar through the rows'
+     own padding, and the transcript does **not** reserve the bar's lane (`index.css`): a reserved
+     lane would leave a strip of panel at the right of every stripe. */
+  padding: 0;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  /* A flex:1 scroll child must be allowed to shrink below its content,
+     otherwise it forces its parent to grow and overflows the viewport. */
+  min-height: 0;
+  /* One column of rows, and the `gap` between them.
+     **Grid rather than a column flex container**, for performance rather than looks: a
+     flex container re-lays out *every* item when one of them changes, and a conversation
+     left open on screen has thousands, so each token of a streamed reply re-laid out the
+     whole transcript (measured on a 2 400-row conversation: a 200-chunk reply spent
+     ~1.2 s of blocking in layout as a flex container and ~0.1 s as a single grid column,
+     with the rows, the bands and the scroll height unchanged). The geometry is identical
+     — one implicit column, the same `gap`, and a container `gap` does not collapse, which
+     is exactly what the divisions' negative margins below are cancelling. */
+  display: grid;
+  grid-auto-flow: row;
+  gap: 0.75rem;
+}
+
+/* Every row shares a bubble shape; modifiers set the alignment/color per role. */
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* Every item of the conversation — one foldable strip (a thinking phase, a tool-call group, a diff
+   card) or one non-foldable output (a user message, a reply, a notice) — carries one of **two**
+   near-identical shades, and adjacent items never share one: the change of shade is where one item
+   ends and the next begins (see `rowBandClasses` in `MessageList.jsx`). Only the two shades exist;
+   nothing else is drawn between items and no row is left unshaded.
+   The band is **full-bleed**: no inset, no rounding, one row's shade touching the next's, so the
+   stripe runs from the conversation panel's left edge to its right one (the list is as wide as the
+   panel — `sessions.css` breaks it out of the column's padding). The `padding` is the *text's*
+   inset, the same 1rem the column put it at, and it is symmetric on both sides.
+   The vertical padding is cancelled by an equal negative margin (the gap is 0.75rem, so half of it
+   per side): the rows meet exactly, so the shades touch and the text keeps the spacing it has. */
+.msg--turn-1,
+.msg--turn-2 {
+  padding: 0.375rem 1rem;
+  margin: -0.375rem 0;
+}
+
+.msg--turn-1 { background: var(--bg-turn-1); }
+.msg--turn-2 { background: var(--bg-turn-2); }
+
+/* A prose bubble, spanning the whole conversation column. Both roles share this one
+   style: the user turn is told apart by its right-aligned text, never by colour.
+   Markdown supplies the block layout, so there is no `white-space: pre-wrap` here —
+   that would double every newline the renderer already turns into a block. */
+.msg__bubble {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.55rem 0.8rem;
+  background: var(--bg-bubble);
+  color: var(--text);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* The bubble's *fill* is a hover affordance: the prose is always readable, and the
+   bubble appears under the pointer. Only the background changes — the padding and
+   box are untouched — so nothing reflows as the pointer enters or leaves a row. */
+.msg--user .msg__bubble,
+.msg--assistant .msg__bubble {
+  background: transparent;
+  transition: background 0.12s ease;
+}
+
+.msg--user:hover .msg__bubble,
+.msg--assistant:hover .msg__bubble,
+.msg--user:focus-within .msg__bubble,
+.msg--assistant:focus-within .msg__bubble {
+  background: var(--bg-bubble);
+}
+
+/* A **waiting message**: written while the session was busy, so it is not in the transcript yet.
+   It sits exactly where its own turn will land — the end of the conversation — and reads as a
+   user turn that has not happened: dashed, dimmed, with its own buttons. While the message is still
+   the operator's those buttons promote, edit or drop the *draft*; once the server holds it they act
+   on the stored item (rewrite it, drop it, or steer it into the turn that is running). */
+.msg--waiting .msg__bubble {
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  opacity: 0.75;
+}
+
+.msg--waiting:hover .msg__bubble {
+  background: transparent;
+  opacity: 0.9;
+}
+
+/* With the server: not a draft any more, so it is quieter still. */
+.msg--waiting-sent .msg__bubble {
+  border-style: dotted;
+  opacity: 0.6;
+}
+
+/* Steered: this one is no longer waiting for anything — it goes into the turn that is running — so
+   it stops looking pending and picks up the accent the running turn already uses. */
+.msg--waiting-steered .msg__bubble {
+  border-style: solid;
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.msg--waiting-steered .msg__waiting-state {
+  color: var(--accent);
+}
+
+.msg__waiting-text {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.msg__waiting-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+  margin-bottom: 0.35rem;
+}
+
+.msg__waiting-image {
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border-soft);
+}
+
+.msg__waiting-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.msg__waiting-error {
+  color: var(--danger, #e06c75);
+}
+
+.msg__waiting-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin-top: 0.15rem;
+}
+
+.msg__waiting-action {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.msg__waiting-action:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+.msg__waiting-action--danger:hover {
+  border-color: var(--danger-strong);
+  color: var(--danger-strong);
+}
+
+/* The per-division copy button: small, right-aligned just below the row's content,
+   and revealed while the pointer is over that row so it never clutters the
+   conversation. Every row carries one (prose, thinking, tool calls, tool results,
+   errors); its strip is reserved (`min-height`) and only the opacity changes, so
+   showing it moves nothing. */
+.msg__actions {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 1.05rem;
+}
+
+.msg__copy {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.4rem;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.msg:hover .msg__copy,
+.msg:focus-within .msg__copy,
+.msg__copy:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.msg__copy:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.msg__copy--done {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+/* The user's turn is right-aligned text. Code, tables and lists stay left-aligned so
+   a fenced block or a bullet list is still readable inside it. */
+.msg--user .msg__bubble {
+  text-align: right;
+}
+
+.msg--user .msg__md pre,
+.msg--user .msg__md table,
+.msg--user .msg__md ul,
+.msg--user .msg__md ol {
+  text-align: left;
+}
+
+.msg--thinking {
+  align-self: flex-start;
+  width: 100%;
+}
+
+/* The **diff card**: the lines a `write`/`edit` changed, instead of the whole argument payload.
+   Removed lines first with a `- ` prefix, then the added side with `+ `, so the sign reads without
+   relying on colour; a second hunk of the same file opens with a `⋯` gap. A conversation row is a
+   summary surface, so a long card collapses its middle behind a "⋯ N more lines" button. */
+.diffcard {
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.45rem;
+  background: var(--bg-inset);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+/* No wrapping: a diff is read by its indentation. */
+.diffcard__line {
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.diffcard__line--path {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.diffcard__line--gap {
+  color: var(--text-dim);
+}
+
+.diffcard__line--del {
+  color: var(--danger, #e06c75);
+}
+
+.diffcard__line--del::before {
+  content: '- ';
+}
+
+.diffcard__line--add {
+  color: var(--ok);
+}
+
+.diffcard__line--add::before {
+  content: '+ ';
+}
+
+.diffcard__expand {
+  display: block;
+  width: 100%;
+  padding: 0.1rem 0;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.72rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diffcard__expand:hover {
+  color: var(--text);
+}
+
+/* A **foldable** row (`<details>`) carries a thin bar down its left edge while it is open: click
+   anywhere on it to fold. Expanded, a row can be far taller than the viewport, and the summary that
+   would fold it is off screen — the bar is the way back from wherever the reader is. The gutter is
+   reserved in both states (`padding-left`), so folding never shifts the row, and the bar itself is
+   not rendered at all once the row is closed (see `FoldRail.jsx`). */
+.foldable {
+  position: relative;
+  padding-left: 0.55rem;
+}
+
+.fold-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0.3rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.2rem;
+  background: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.12s ease, width 0.12s ease;
+}
+
+/* The bar is the row's way back: it reads as a quiet line at rest and as the accent under the
+   pointer (or the keyboard), so the affordance is unmistakable once it is looked for. */
+.fold-rail:hover,
+.fold-rail:focus-visible {
+  width: 0.45rem;
+  background: var(--accent);
+}
+
+/* A collapsible row (thinking, tool calls, tool results) shares one summary line: a
+   caret that CSS flips when the `<details>` opens, plus a label. */
+.msg__summary {
+  display: flex;
+  align-items: baseline;
+  /* The label lists one outcome per call in the batch and can be long: let it wrap onto
+     the next line rather than widen the row (the caret keeps its own column). */
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.msg__summary::-webkit-details-marker {
+  display: none;
+}
+
+.msg__caret::before {
+  content: '▸';
+}
+
+details[open] > .msg__summary > .msg__caret::before {
+  content: '▾';
+}
+
+.msg__summary-label {
+  /* Shrinkable and wrappable: `0 0 auto` made a long batch summary set the row's width. */
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.msg__think {
+  color: var(--text-think);
+  font-size: 0.85rem;
+}
+
+/* While a block is streaming, its collapsed summary previews the newest characters in
+   the free space next to the label. A short tail sits at the **left** of that space
+   (so it grows naturally from the label); once it is wider than the space the line is
+   clipped on the left and the *end* stays visible, which is what "> … end of the
+   line." means. `direction: rtl` + `text-align: left` is exactly that pair: RTL puts
+   the overflow on the left, while `left` keeps short text at the left edge.
+
+   Shared by every streaming fold — the thinking row, a tool call being composed and
+   the context compaction pass — so "still writing" reads the same everywhere. */
+.fold-tail {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  direction: rtl;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* The thinking row's own colour for it. */
+.msg__think-tail {
+  color: var(--text-think-dim);
+  font-style: italic;
+}
+
+/* Expanding the block hides the preview: the full text is right below it. */
+.msg__think[open] .msg__think-tail {
+  display: none;
+}
+
+.msg__think-body {
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-inset);
+  border-radius: 0.5rem;
+  max-height: 12rem;
+  overflow: auto;
+}
+
+/* Tool rows are collapsible too, so the mechanical JSON/output can be hidden. */
+.msg__tools {
+  width: 100%;
+}
+
+/* The web-fetch card: one fetch, its target, its HTTP status, and the markdown the model read.
+   A fetch is not an ordinary side effect — the operator wants to see *what* was read and whether
+   it came back whole — so it gets a card in the conversation view instead of a line in the batch
+   summary. Every value here comes from the call's arguments and its framed result. */
+.fetch-card {
+  width: 100%;
+  margin: 0.35rem 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-well);
+}
+.fetch-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+}
+.fetch-card__url {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fetch-card__badge {
+  flex: none;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+/* The badge's three states are the theme's own status colours, mixed into a wash: the badges used to
+   carry their own dark greens/ambers/reds, which were a dark pill on a light theme and would be the
+   same pill on seven more. */
+.fetch-card__badge--ok {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+}
+.fetch-card__badge--warn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+.fetch-card__badge--error {
+  color: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger-soft) 45%, transparent);
+  background: color-mix(in srgb, var(--danger-soft) 16%, transparent);
+}
+.fetch-card__badge--unknown {
+  color: var(--text-dim);
+  border-color: var(--border-strong);
+}
+.fetch-card__flag {
+  flex: none;
+  padding: 0.1rem 0.4rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 0.35rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+.fetch-card__note {
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+.fetch-card__spinner {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent, #4f9cf9);
+  border-radius: 50%;
+  animation: fetch-card-spin 0.8s linear infinite;
+}
+@keyframes fetch-card-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.fetch-card__error {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  color: var(--danger-soft);
+}
+.fetch-card__body {
+  margin-top: 0.4rem;
+}
+.fetch-card__summary {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.fetch-card__markdown {
+  margin: 0.35rem 0 0;
+  max-height: 18rem;
+  overflow: auto;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.4rem;
+  background: var(--bg-panel);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-muted);
+}
+
+.msg--tools > .msg__summary,
+.msg--result > .msg__summary {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+
+.msg__tools .msg__list {
+  margin-top: 0.35rem;
+}
+
+.msg__title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+
+.msg__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.msg__tool {
+  color: var(--link);
+  background: var(--bg-inset);
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.25rem;
+}
+
+.msg__args,
+.msg__body {
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-code);
+  border: 1px solid var(--border-code);
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: auto;
+}
+
+/* A **tool body** whose content is too long to pour into the row: the head, the button naming
+   what is hidden, and the tail (see `ToolBody` in `rows/ToolBody.jsx`). Every tool body uses it —
+   a read, a grep, a terminal's output, a diff, a call's arguments — because any of them can be
+   enormous. The two blocks are the ordinary code body — a reader should not have to learn a second
+   shape for the same text — and the button between them is the diff card's own, so "this row is
+   too long, click to see it" reads identically wherever it appears. */
+.filebody {
+  display: flex;
+  flex-direction: column;
+}
+
+.filebody__lines + .filebody__lines {
+  margin-top: 0;
+}
+
+.filebody__expand {
+  margin: 0.15rem 0;
+  padding-left: 0.75rem;
+}
+
+.msg--error .msg__bubble {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  border-radius: 0.5rem;
+}
+
+.msg--result {
+  align-self: flex-start;
+  width: 100%;
+}
+
+/* A workspace-instruction frame (`AGENTS.md` and its deltas): injected into the
+   model's context, surfaced here so the user can see when the rules arrived. Collapsed
+   by default; the summary names the source files, and the body keeps the exact text. */
+.msg--instructions {
+  align-self: flex-start;
+  width: 100%;
+}
+
+/* The two frames the conversation keeps a row for (the workspace instructions and the system
+   prompt): a marked-off one-liner with a **Details** button that opens the exact text the model
+   was given. */
+.msg--instructions,
+.msg--system-prompt {
+  width: 100%;
+  border-left: 2px solid var(--accent, var(--border-strong));
+  padding-left: 0.6rem;
+}
+
+/* The button that opens a frame's text. It reads as a control, not as a link: the row is a
+   fact ("the rules were injected, from these files"), and this is how to go deeper. */
+.msg__details-toggle {
+  align-self: center;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.msg__details-toggle:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+.msg__details-toggle--open {
+  color: var(--text);
+  border-color: var(--text-dim);
+  background: var(--bg-hover);
+}
+
+/* The composer is ONE rounded box: the active-goal strip is its header band, the
+   textarea its body, and the model selector + send/stop its footer toolbar. None of
+   the pieces carries a margin or a border of its own, so the whole thing reads as a
+   single text-editor-like component. `margin-top: auto` pins it to the bottom of the
+   chat region so typing or adding messages never moves it. `overflow: hidden` keeps
+   the bands inside the rounded corners; the goals modal is `position: fixed`, so it
+   is not clipped. `flex: 0 0 auto` is load-bearing: an overflowing flex item gets an
+   automatic minimum size of 0, so without it the box is squeezed by a long
+   conversation and `overflow: hidden` crops away the editor and the toolbar. */
+.chat__composer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  margin-top: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.85rem;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  transition: border-color 0.12s ease;
+}
+
+/* The whole box lights up while any of its controls has focus. */
+.chat__composer:focus-within {
+  border-color: var(--accent);
+}
+
+.chat__form {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat__input {
+  /* The box draws the border and the fill: a borderless editor inside it. */
+  resize: none;
+  min-height: 3.25rem;
+  padding: 0.7rem 0.85rem 0.35rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.chat__input:focus {
+  outline: none;
+}
+
+/* The composer's footer: model selector at the left, send/stop at the right. */
+.chat__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0 0.55rem 0.5rem 0.6rem;
+}
+
+.chat__toolbar-slot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Inside the composer the model select is a toolbar control: no box of its own until
+   the pointer is on it. */
+.chat__toolbar .model-select__input {
+  border-color: transparent;
+  background: transparent;
+}
+
+.chat__toolbar .model-select__input:hover,
+.chat__toolbar .model-select__input:focus {
+  border-color: var(--border-strong);
+  background: var(--bg-panel);
+}
+
+.chat__send {
+  align-self: center;
+  padding: 0.4rem 1.15rem;
+  border-radius: 0.55rem;
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.chat__send:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.chat__send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The stop button that replaces send while a turn is streaming. */
+.chat__stop {
+  align-self: center;
+  padding: 0.4rem 1.15rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--danger-strong);
+  background: #fff;
+  color: var(--danger-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.chat__stop:hover {
+  background: var(--danger-hover);
+}
+
+/* The composer toolbar's question toggle: whether the model may ask questions at
+   all. Quiet when on (the normal case); obviously "off" — and red — when the user
+   has switched it off, because the agent will then not ask and will decide itself. */
+.chat__questions {
+  margin-left: 0.3rem;
+  padding: 0.32rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chat__questions:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-panel);
+}
+
+.chat__questions--off {
+  border-color: var(--danger-soft);
+  color: var(--danger-strong);
+}
+
+/* --- The question composer (replaces the message form) ---------------------- */
+/* While `ask_user_question` is pending, this card takes the form's place inside the
+   composer box: header/pager, the question, optional plan body, the choices, and the
+   action row (skip / previous / chat-about-it / next / submit). */
+.question-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem 0.85rem 0.6rem;
+}
+
+.question-composer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.35rem;
+}
+
+.question-composer__badge {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.4rem;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.question-composer__pager {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.question-composer__question {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* The plan-review body: long-form markdown in its own scrollable well, so a long
+   plan never pushes the decision buttons off-screen. */
+.question-composer__detail {
+  max-height: 15rem;
+  overflow-y: auto;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem;
+  background: var(--bg-panel);
+}
+
+.question-composer__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.question-composer__option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.question-composer__option:hover {
+  border-color: var(--accent);
+}
+
+.question-composer__option--selected {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.question-composer__option-label {
+  font-weight: 500;
+}
+
+/* The recommended choice (label suffix ` (Recommended)`) gets the accent marker. */
+.question-composer__option--recommended .question-composer__option-label {
+  color: var(--link);
+}
+
+.question-composer__option-note {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.question-composer__custom {
+  resize: vertical;
+  min-height: 2.6rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.question-composer__custom:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.question-composer__actions,
+.question-composer__decisions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.question-composer__spacer {
+  flex: 1 1 auto;
+}
+
+.question-composer__primary,
+.question-composer__secondary,
+.question-composer__ghost {
+  padding: 0.38rem 0.8rem;
+  border-radius: 0.55rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.question-composer__primary {
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.question-composer__primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.question-composer__secondary {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+.question-composer__secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.question-composer__ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.question-composer__ghost:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-panel);
+}
+
+/* The card's abort: the same danger treatment as the composer's Stop button, since
+   it is the same action (the open question parks the whole loop, so the normal Stop
+   is off screen). */
+.question-composer__stop {
+  padding: 0.38rem 0.8rem;
+  border: 1px solid var(--danger-strong);
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--danger-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.question-composer__stop:hover {
+  background: var(--danger-hover);
+}
+
+.question-composer__primary:disabled,
+.question-composer__secondary:disabled,
+.question-composer__ghost:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* A turn the user stopped: a muted inline label (not a full bubble). */
+.msg--stopped {
+  align-self: center;
+  width: 100%;
+}
+
+.msg--stopped .msg__bubble {
+  align-self: center;
+  padding: 0.2rem 0.6rem;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+  text-align: center;
+}
+
+.app__footer {
+  text-align: center;
+  padding: 1rem;
+  color: var(--text-dim);
+}
+
+.app__footer code {
+  color: var(--link);
+}
+
+/* --- Markdown-rendered prose (user / assistant / thinking) ----------------- */
+/* The wrapper `.msg__md` gives the rendered blocks a tight, bubble-friendly rhythm:
+   no leading/trailing margin (the bubble's padding supplies the inset) and compact
+   spacing between paragraphs and list items. */
+.msg__md {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.msg__md > :first-child {
+  margin-top: 0;
+}
+
+.msg__md > :last-child {
+  margin-bottom: 0;
+}
+
+.msg__md p {
+  margin: 0.4rem 0;
+}
+
+.msg__md ul,
+.msg__md ol {
+  margin: 0.4rem 0;
+  padding-left: 1.35rem;
+}
+
+.msg__md li {
+  margin: 0.15rem 0;
+}
+
+.msg__md li > p {
+  margin: 0;
+}
+
+.msg__md h1,
+.msg__md h2,
+.msg__md h3,
+.msg__md h4,
+.msg__md h5,
+.msg__md h6 {
+  margin: 0.7rem 0 0.35rem;
+  line-height: 1.25;
+}
+
+.msg__md h1 { font-size: 1.25rem; }
+.msg__md h2 { font-size: 1.15rem; }
+.msg__md h3 { font-size: 1.05rem; }
+.msg__md h4,
+.msg__md h5,
+.msg__md h6 { font-size: 1rem; }
+
+/* Inline code sits on both the dark assistant bubble and the blue user bubble, so
+   it uses a translucent wash that reads on either. */
+.msg__md code {
+  background: var(--wash-strong);
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+  font-size: 0.85em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.msg__md pre {
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg-code);
+  border: 1px solid var(--border-code);
+  border-radius: 0.5rem;
+  overflow-x: auto;
+}
+
+.msg__md pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.msg__md blockquote {
+  margin: 0.5rem 0;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-think);
+}
+
+.msg__md a {
+  color: var(--link);
+}
+
+.msg__md hr {
+  border: none;
+  border-top: 1px solid var(--border-strong);
+  margin: 0.7rem 0;
+}
+
+/* GFM tables: keep wide tables inside the bubble by scrolling, not overflowing. */
+.msg__md table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+
+.msg__md th,
+.msg__md td {
+  border: 1px solid var(--border-strong);
+  padding: 0.25rem 0.55rem;
+  text-align: left;
+}
+
+.msg__md th {
+  background: var(--wash);
+}
+
+.msg__md img {
+  max-width: 100%;
+}
+
+/* --- the two conversation views ------------------------------------------- */
+
+/* The "See more" row at the top of a long transcript: the one control in the list, and the way back
+   into the turns the snapshot did not ship. It is centred and quiet — history is not the point of
+   the view, the newest turn is — but it is a real button, and it says when it is fetching. */
+.chat__more {
+  display: flex;
+  justify-content: center;
+}
+
+.chat__more-button {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-button);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.chat__more-button:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+.chat__more-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+/* A one-line note: context the engine injected, or a background-job notice. Neither
+   was written by the operator, so it reads as a system line rather than a bubble. */
+.msg__bubble--note {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.msg__note-icon {
+  opacity: 0.7;
+}
+.msg__note-label {
+  color: var(--text);
+}
+.msg__note-detail {
+  color: var(--text-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+}
+
+/* Each call in a tool row says what came back — ok / error / running / scheduled —
+   so the conversation answers "did it work?" without opening the fold. */
+.msg__tool-outcome {
+  /* A name and its outcome stay together, but the line may break between calls. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.msg__outcome {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.msg__outcome--error {
+  color: var(--danger);
+}
+.msg__outcome--scheduled {
+  color: var(--accent);
+}
+.msg--tools-failed > .msg__summary .msg__summary-label {
+  color: var(--danger);
+}
+
+/* --- Attaching images to a message (vision input) ------------------------------- */
+
+/* The picker is opened by the button, so the input itself is never laid out. */
+.chat__attach-input {
+  display: none;
+}
+
+/* The attach control is a toolbar control, like the model select: quiet until pointed at. */
+.chat__attach {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.55rem;
+  margin-left: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chat__attach:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+.chat__attach:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The composer's button while it *queues* instead of sending: the accent fill means "this goes
+   now", so a queued message gets the quieter outline — the operator is choosing to wait, and the
+   button should not promise otherwise. */
+.chat__send--queue {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+
+.chat__send--queue:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The picks, above the input: one chip per image, with a way to drop it again. */
+.chat__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem 0;
+}
+
+.chat__attachment {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.5rem;
+  background: var(--bg-well);
+  max-width: 9rem;
+}
+
+.chat__attachment-image {
+  display: block;
+  width: 100%;
+  max-height: 5.5rem;
+  object-fit: cover;
+  border-radius: 0.35rem;
+}
+
+.chat__attachment-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.chat__attachment-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat__attachment-remove {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chat__attachment-remove:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.chat__attach-error {
+  margin: 0;
+  padding: 0.4rem 0.6rem 0;
+  color: var(--danger, #e06c75);
+  font-size: 0.75rem;
+}
+
+/* Images inside a conversation row: bounded so a 1080-pixel screenshot does not own the view. */
+.msg__images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+/* The way into the dialog is the picture itself. It is a `<button>` (a click opens the modal over
+   the page, it does not go anywhere), so the browser's own button chrome is taken off it and only
+   the image shows. */
+.msg__image-link {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  line-height: 0;
+  cursor: zoom-in;
+}
+
+.msg__image {
+  max-width: 15rem;
+  max-height: 15rem;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.45rem;
+  cursor: zoom-in;
+}
+
+/* --- the image card (`read_image`) ---------------------------------------- */
+
+/* The picture a `read_image` call loaded, drawn inside the tool row that made the call — under the
+   name, the arguments and the block the tool returned, so nothing the row always said is lost. The
+   row itself is the fold, so a tall screenshot is put away with the rest of the batch. */
+.image-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.4rem 0 0;
+}
+
+/* The way into the dialog is the picture itself. It is a `<button>` (a click opens a modal, it does
+   not go anywhere), so the browser's own button chrome is taken off it and only the image shows. */
+.image-preview__link {
+  display: block;
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  line-height: 0;
+  cursor: zoom-in;
+}
+
+.image-preview__link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.image-preview__image {
+  max-width: min(100%, 32rem);
+  max-height: 22rem;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 0.45rem;
+  cursor: zoom-in;
+}
+
+.image-preview__path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  word-break: break-all;
+}
+
+/* --- the conversation never scrolls sideways ------------------------------- */
+
+/* Everything inside a message adapts to the column. `min-width: 0` is the part that
+   matters: a flex/grid item defaults to its **content** width, so one long unbreakable
+   token — a path, a hash, a base64 blob, a wide table — is enough to make the whole
+   conversation scroll horizontally. Scrollable leaves (a code block, a diff, a wide
+   table) keep their own `overflow-x`, so what does not fit scrolls *inside* the card
+   instead of moving the column. */
+.chat__messages,
+.msg,
+.msg__list,
+.msg__list > li,
+.msg--tools,
+.msg--result,
+.msg--instructions,
+.msg--system-prompt,
+.diffcard,
+.fetch-card,
+.image-preview,
+.filebody {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A leaf may never be wider than the bubble that holds it. */
+.msg pre,
+.msg table,
+.msg img,
+.msg video,
+.msg canvas,
+.msg__md > *,
+.msg__bubble > *,
+.diffcard > *,
+.fetch-card > * {
+  max-width: 100%;
+}
+
+/* Long tokens wrap rather than widen: prose, tool arguments, tool output, diffs and a
+   fetched page's markdown. (`word-break: break-word` alone leaves a long run of
+   characters intact when it has no break opportunity; `overflow-wrap: anywhere` does
+   not.) */
+.msg__args,
+.msg__body,
+.msg__md,
+.msg__note-detail,
+.diffcard,
+.fetch-card__markdown {
+  overflow-wrap: anywhere;
+}
+
+/* The last resort, and the property itself: whatever a leaf does internally, the list
+   never scrolls sideways. A wide table or a long diff line still scrolls in its own
+   box above. */
+.chat__messages {
+  overflow-x: hidden;
+}

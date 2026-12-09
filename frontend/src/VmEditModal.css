@@ -1,0 +1,124 @@
+/* The VM settings dialog's own styles (`specs/virtual-machine-front-end.md` → *The dialog that edits
+   the VM settings*): the sections, the **ports table**, and the small port modal inside it.
+ *
+ * Everything that is not here is reused: the shell (`modal-overlay`, `modal`, `modal__header`,
+ * `modal__title`, `modal__close`, `modal__body`, `modal__footer`, `modal__cancel`, `modal__error`) comes
+ * from `sessions.css`, and the fields, hints and primary button (`vm__field`, `vm__hint`, `vm__create`,
+ * `vm__form-note`) are the ones the VM dialog already styles in `VmModal.css`. This file adds the two
+ * things that are new: a table of mappings, and a modal small enough to sit inside this dialog. */
+
+/* Wider than an ordinary modal: what it edits is a set of sections **and** a table of mappings, and a
+   table in a 28rem dialog is a column of wrapped words. The dialog is given most of a wide window so
+   the sections can sit two or three to a row and a path field has room; the height stays bounded so
+   the body scrolls rather than the window. *"Adjust the dialogs to enjoy the space"*. */
+.modal--vm-edit {
+  width: min(66rem, 94vw);
+  max-height: 88vh;
+}
+
+/* `min-width: 0` on the body and its children: a grid or flex item defaults to `min-width: auto`,
+   which refuses to shrink below its content — a long path or the ports table would then push the
+   dialog wider instead of letting the layout place it. */
+.vm-edit__body {
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+/* The refusal the API answers with while the machine runs: said once, at the top, in the backend's own
+   words — the fields below it are disabled, and this is the sentence that explains why. */
+.vm-edit__refusal {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--bg-code);
+  color: var(--text-soft);
+}
+
+.vm-edit__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg-code);
+}
+
+.vm-edit__title {
+  margin: 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+/* A row of fields and the button that commits them, aligned on the inputs' baseline. The fields
+   **share** the row and their inputs fill it: the dialog is wide, and a field sized to its own
+   placeholder would leave the rest of the section empty. The button keeps its natural size. */
+.vm-edit__row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.vm-edit__row > .vm__field {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.vm-edit__row > .vm__field input,
+.vm-edit__row > .vm__field select {
+  width: 100%;
+}
+
+/* A section that holds one field (`Guest`, `Shared folder`, `Installation image`) runs it the width
+   of the section: a folder in the workspace or a path to an installation image is long, and a box
+   the width of its label is exactly where it would start scrolling. The checkbox pair (`TPM 2.0`) is
+   a switch, not a value, and keeps its own size. */
+.vm-edit__section > .vm__field:not(.vm__field--check) {
+  width: 100%;
+  min-width: 0;
+}
+
+.vm-edit__section > .vm__field:not(.vm__field--check) input,
+.vm-edit__section > .vm__field:not(.vm__field--check) select {
+  width: 100%;
+}
+
+/* The short sections (CPU and RAM, Devices, Guest) sit two or three to a row on a wide dialog and a
+   single column on a narrow one: they are things an operator sets together, and one narrow column
+   would make the dialog twice as tall for no gain. The minimum track is what decides the count —
+   under roughly 40rem of dialog they stack, which is a phone's width at 94vw. */
+.vm-edit__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+/* A section whose value is long (`Shared folder`, `Installation image`) takes the whole row: a
+   workspace path in half a dialog is a path read through a scroll. */
+.vm-edit__section--wide {
+  grid-column: 1 / -1;
+}
+
+/* One column under a phone's width (`~640px`): the auto-fit above would already stack here, and the
+   explicit rule keeps it that way whatever the track count works out to. */
+@media (max-width: 40rem) {
+  .vm-edit__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vm-edit__section--wide {
+    grid-column: auto;
+  }
+}
+
+.vm-edit__notice {
+  margin-right: auto;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}

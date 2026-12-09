@@ -1,0 +1,20 @@
+[package]
+name = "harness-goals"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Autonomous goal system for the harness agent runtime: an event-sourced goal state machine (CAS + revision bumping), a round driver that evaluates a goal against the conversation, and the GoalSystem facade the engine and tools call."
+
+[dependencies]
+harness-surface = { path = "../harness-surface" }
+harness-client = { path = "../harness-client" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+log = { workspace = true }
+harness-log = { path = "../harness-log" }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

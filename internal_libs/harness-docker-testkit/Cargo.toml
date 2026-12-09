@@ -1,0 +1,10 @@
+[package]
+name = "harness-docker-testkit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Scratch directories for the live Docker tests, and the cleanup a killed test run leaves behind."
+# `getpgid`: the cleanup must never signal a process in this run's own process group.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

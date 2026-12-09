@@ -1,0 +1,155 @@
+[workspace]
+resolver = "2"
+# The vendored X server core is an independent workspace of its own: our gates must not build
+# 133k lines of it unless `harness-display` depends on it by path (which it does from S1b).
+# See third_party/yserver/README.md.
+exclude = ["third_party/yserver"]
+members = [
+    "app",
+    "internal_libs/harness-config",
+    "internal_libs/harness-tls",
+    "internal_libs/harness-database",
+    "internal_libs/harness-tools",
+    "internal_libs/harness-client",
+    "internal_libs/harness-filesystem-tools",
+    "internal_libs/harness-bash-tools",
+    "internal_libs/harness-sandbox",
+    "internal_libs/harness-qemu",
+    "internal_libs/harness-docker-images",
+    "internal_libs/harness-docker-containers",
+    "internal_libs/harness-docker-build",
+    "internal_libs/harness-docker-network",
+    "internal_libs/harness-docker-admin",
+    "internal_libs/harness-docker-tools",
+    "internal_libs/harness-docker-testkit",
+    "internal_libs/harness-qemu-tools",
+    "internal_libs/harness-vm-network",
+    "internal_libs/harness-vm-display",
+    "internal_libs/harness-display",
+    "internal_libs/harness-display-tools",
+    "internal_libs/harness-httpd",
+    "internal_libs/harness-core",
+    "internal_libs/harness-surface",
+    "internal_libs/harness-metering",
+    "internal_libs/harness-compaction",
+    "internal_libs/harness-context",
+    "internal_libs/harness-images",
+    "internal_libs/harness-goals",
+    "internal_libs/harness-todo-tools",
+    "internal_libs/harness-user-question",
+    "internal_libs/harness-jobs",
+    "internal_libs/harness-skills",
+    "internal_libs/harness-mcp",
+    "internal_libs/harness-webfetch-tools",
+    "internal_libs/harness-agent-instructions",
+    "internal_libs/harness-log",
+    "internal_libs/harness-system-test",
+]
+
+[workspace.package]
+version = "0.1.73"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+
+[workspace.dependencies]
+# HTTP server
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros"] }
+
+# Configuration (temp/config.yml)
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+
+# Embed the compiled frontend into the server binary
+include_dir = "0.7"
+mime_guess = "2"
+
+# CLI argument parsing
+clap = { version = "4", features = ["derive", "env"] }
+
+# OpenAI-compatible client transport and the web-fetch transport.
+# `rustls` is enabled for the web-fetch tool, which must reach public https servers; it also
+# lets the agent client talk to an https endpoint. No system dependencies beyond a C compiler
+# (the rustls provider builds its own crypto).
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "charset"] }
+
+# The VM console's **terminal grid**: a VT parser that turns the guest's byte stream into the window a
+# terminal would be showing, so the agent reads a screen instead of a log (`specs/vm-console-specs.md`).
+# `vt100` is MIT, three light dependencies (`itoa`, `unicode-width`, `vte` — the parser Alacritty and
+# friends also wrap) and no rendering half.
+vt100 = "0.16"
+
+# The VT parser alone, without the grid: `ansi: strip` on a raw read drops the escape sequences and
+# keeps the stream's own text (`specs/vm-console-specs.md` §6.1). The same crate `vt100` wraps.
+vte = "0.15"
+
+# HTML → GitHub-Flavored Markdown for the web-fetch tool: `htmd` is a Rust port of Turndown
+# (the converter the web-fetch spec names), and the parser pair below is the DOM it consumes —
+# the same versions, so the sanitizer and the converter walk one tree.
+htmd = "0.5"
+html5ever = "0.38"
+markup5ever_rcdom = "0.38"
+# Charset decoding for the web-fetch transport (the response declares its own encoding).
+encoding_rs = "0.8"
+
+# Async helpers for the tool execution engine (parallel tool calls).
+futures = "0.3"
+
+# Line diffing for the contextual diff a file mutation reports as result metadata (the card the
+# browser draws for an edit/write): `similar` is the Rust counterpart of the `diff` package the
+# reference implementation uses for the same job.
+similar = "2"
+
+# Byte chunks returned by the OpenAI streaming body.
+bytes = "1"
+
+# The **BuildKit gRPC** client: `POST /session` is bridged to the workspace daemon's
+# `Control.Session` bidi stream (`specs/buildkit-support.md` §4.1), which is the one BuildKit RPC this
+# server speaks itself. `prost` carries the one message that crosses it (`BytesMessage`) with no
+# `protoc`; `tokio-stream` turns the outbound byte channel into the request stream.
+tonic = "0.12"
+prost = "0.13"
+tokio-stream = "0.1"
+
+# Unix PTY allocation for the persistent bash modality (spec §4.2). `UnixPtySystem::spawn`
+# gives one controlling terminal per agent session; the async master side is read for the
+# delimiter-sentinel output envelope produced by `harness_bash_tools::pty`.
+rust-pty = "0.6"
+
+# Standard logging facade. `harness-log` builds the stdout backend on top of it.
+log = "0.4"
+
+# Calendar dates for the harness-log line prefix (`YYYY-MM-DD`).
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# Random uuids for workspace/session identifiers.
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# Content digests for workspace instruction discovery (dedup + change detection).
+sha1 = "0.10"
+
+# Content digests for the MCP bridge: the 12-character identity hash appended to a
+# tool name that would otherwise exceed the model APIs' 64-character ceiling.
+sha2 = "0.10"
+
+# Base64 decoding for MCP image blocks (spec §6.2): a bridged tool can return a raster
+# image inline, which the bridge decodes into the harness attachment store.
+base64 = "0.22"
+
+# Autonomous goal system (event-sourced state machine + round driver).
+harness-qemu = { path = "internal_libs/harness-qemu" }
+harness-vm-network = { path = "internal_libs/harness-vm-network" }
+harness-goals = { path = "internal_libs/harness-goals" }
+harness-todo-tools = { path = "internal_libs/harness-todo-tools" }
+harness-user-question = { path = "internal_libs/harness-user-question" }
+harness-jobs = { path = "internal_libs/harness-jobs" }
+harness-skills = { path = "internal_libs/harness-skills" }
+harness-mcp = { path = "internal_libs/harness-mcp" }
+harness-webfetch-tools = { path = "internal_libs/harness-webfetch-tools" }
+harness-agent-instructions = { path = "internal_libs/harness-agent-instructions" }
+
+# Linux Landlock sandboxing for the agent's file access (Linux-only; used by
+# harness-sandbox and the harness-sandbox-exec wrapper).
+landlock = "0.4"

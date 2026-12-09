@@ -1,0 +1,30 @@
+[package]
+name = "harness-bash-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Shell (bash) tool implementations for the harness."
+
+[dependencies]
+harness-tools = { path = "../harness-tools" }
+harness-sandbox = { path = "../harness-sandbox" }
+harness-jobs = { path = "../harness-jobs" }
+harness-log = { path = "../harness-log" }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["process", "io-util"] }
+rust-pty = { workspace = true }
+
+# Signalling a foreground command's whole process group when its tool call is aborted
+# ("Stop") or times out — dropping the child alone would leave the command running.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# The descriptor passing a command's tap is handed back with lives in the network crate
+# (`harness_vm_network::tap`): a container's helper needs the same code, so it has one home.
+harness-vm-network = { path = "../harness-vm-network" }
+
+[dev-dependencies]
+# The sandbox tests drive the session's real X server through the wrapper (`DISPLAY=:0` reaches
+# the screen the harness owns), so they need the display crate to start it.
+harness-display = { path = "../harness-display" }

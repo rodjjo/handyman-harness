@@ -1,0 +1,12 @@
+[package]
+name = "harness-metering"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Token metering for the harness agent runtime: deterministic heuristic estimator, Anchor-and-Delta evaluation, real-time projections, and the O(1) Shadow-Price fold."
+
+[dependencies]
+harness-client = { path = "../harness-client" }
+harness-surface = { path = "../harness-surface" }
+serde = { workspace = true }

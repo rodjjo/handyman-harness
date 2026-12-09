@@ -1,0 +1,12 @@
+[package]
+name = "harness-config"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Configuration provider for the harness: parses CLI args with clap and resolves each value from args, RDH_* environment variables, or the (read-only) config file."
+
+[dependencies]
+clap = { workspace = true }
+serde = { workspace = true }
+serde_yaml = { workspace = true }

@@ -1,0 +1,20 @@
+[package]
+name = "harness-display-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The agent's screen tools: `screen_capture` reads the session's own framebuffer and returns it as an image attachment, with no external tool and no client process."
+
+[dependencies]
+harness-tools = { path = "../harness-tools" }
+harness-display = { path = "../harness-display" }
+harness-log = { path = "../harness-log" }
+serde_json = { workspace = true }
+# PNG encoding for the capture (`harness-images` uses the same crate).
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[dev-dependencies]
+tokio = { workspace = true }
+# The integration tests drive a real server and real clients, exactly as the live probes do.
+harness-display = { path = "../harness-display" }
