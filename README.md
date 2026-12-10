@@ -15,6 +15,11 @@ There is no cloud control plane and no telemetry. The server is the deployment; 
 browser is only a client. Data stays in the deployment's database directory, and the UI
 assets are fully local (no CDN).
 
+![handyman-harness running with a live session, the file tree and the machine/skills panels](docs/preview.png)
+
+*A running deployment: a session in the centre, the workspace file tree on the right, and
+the Files / Virtual machines / Skills panels.*
+
 ## What you get
 
 - **A private agent workspace** — multiple workspaces and sessions, an event-sourced
