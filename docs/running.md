@@ -18,6 +18,7 @@ README live in this repository; `target/qemu` and `target/dist` are build output
 
 ## Prerequisites
 
+- **Ubuntu 22.04 LTS or 24.04 LTS, x86_64** — the tested platforms; Linux only.
 - Rust 1.88+ (edition 2024)
 - Node.js 18+ with `npm`
 - the host packages the workspace links and the VM/screen/container features run: a C compiler, `cmake`

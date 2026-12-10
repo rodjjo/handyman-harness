@@ -57,13 +57,31 @@ Every tool call runs locally inside the session's workspace, under that workspac
 policy. An optional **full-access** mode is available for workspaces that must run as
 your own user; see [SECURITY.md](SECURITY.md).
 
-## Requirements
+## System requirements
 
-- **Rust 1.88+** (edition 2024)
-- **Node.js 18+** with `npm`
-- a C compiler, `cmake`, `pkg-config`, and the development packages of **fontconfig**,
-  **freetype2** and **libxkbcommon**
-- for the full feature set: QEMU, `swtpm`, `uidmap`, fonts and the X keyboard database
+The supported environment is **Ubuntu 22.04 LTS or Ubuntu 24.04 LTS on x86_64**. This
+deployment runs **Ubuntu 22.04.5 LTS**, and CI runs **Ubuntu 24.04 LTS** — use one of
+those for the tested path. The installer also recognizes apt, dnf and pacman hosts, but
+other distributions are not validated. The sandbox relies on Linux namespaces and
+Landlock, so there is **no Windows or macOS target**.
+
+| | |
+|---|---|
+| OS / architecture | Ubuntu 22.04 LTS or 24.04 LTS, **x86_64** |
+| Virtualization | `/dev/kvm` for x86_64 machines; other guest architectures use TCG |
+| Memory | 8 GB or more recommended; VM and container workloads need more |
+| Disk | allow at least 10 GB free for the build and bundled tools; VM/container images are extra |
+| Rust | **1.88+** (edition 2024) |
+| Node.js | **18+** with `npm` |
+| Host packages | C compiler, `cmake`, `pkg-config`, the fontconfig / freetype2 / libxkbcommon development packages, QEMU, `swtpm`, `uidmap`, fonts and the X keyboard database — the installer handles these |
+
+Check the host before installing:
+
+```sh
+. /etc/os-release && echo "$PRETTY_NAME"   # expect Ubuntu 22.04.x or 24.04.x LTS
+uname -m                                   # expect x86_64
+test -r /dev/kvm && test -w /dev/kvm && echo "KVM ready"
+```
 
 The installer handles the distribution packages and the host setup for the sandbox
 network:
