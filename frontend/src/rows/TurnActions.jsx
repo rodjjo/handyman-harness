@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copyText } from '../clipboard.js';
 
 // How long the button acknowledges a copy before reverting to its label.
@@ -9,12 +9,26 @@ const COPIED_MS = 1200;
 // the conversation; hovering the row reveals it together with the bubble's fill.
 export function TurnActions({ text, label = 'Copy this message' }) {
   const [copied, setCopied] = useState(false);
+  const mounted = useRef(true);
+  const copiedTimer = useRef(null);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    };
+  }, []);
 
   const copy = async () => {
     const ok = await copyText(text);
-    if (!ok) return;
+    if (!ok || !mounted.current) return;
     setCopied(true);
-    setTimeout(() => setCopied(false), COPIED_MS);
+    if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    copiedTimer.current = setTimeout(() => {
+      copiedTimer.current = null;
+      setCopied(false);
+    }, COPIED_MS);
   };
 
   return (
