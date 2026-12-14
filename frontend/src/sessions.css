@@ -1128,6 +1128,35 @@ details[open] > .composing__summary .composing__tail {
   font-size: 0.75rem;
   color: var(--ok, var(--accent));
 }
+/* Audio transcription tab. */
+.transcriber-settings__intro {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.transcriber-settings__intro code,
+.transcriber-settings__hint code {
+  font-size: 0.75rem;
+}
+.transcriber-settings__hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+.transcriber-settings__check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--text);
+  cursor: pointer;
+}
+.transcriber-settings__saved {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ok, var(--accent));
+}
 /* Path restrictions tab. */
 .path-restrictions__intro {
   margin: 0;

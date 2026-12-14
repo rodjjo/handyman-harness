@@ -28,6 +28,9 @@ the Files / Virtual machines / Skills panels.*
 - **A real shell and real files, safely** — one-shot and persistent shells, background
   jobs, `read`/`write`/`edit`/`glob`/`grep`, and image/vision preparation, all bounded by
   the workspace's path policy, the sandbox's empty home and Landlock.
+- **Voice input** — hold the microphone button beside Send, and the harness forwards the
+  recording to the whisper.cpp server configured in **Settings → Transcriber**, putting
+  the text in the composer without storing the audio. The feature can be disabled there.
 - **Virtual machines** — QEMU machines with a media library, installers, disks, recipes,
   a console (scrollback and rendered terminal), a screen, GPU access, and their own
   network with DHCP, DNS and NTP. No TAP and no host interface are involved.

@@ -344,6 +344,11 @@ export default function ConversationPanel({ client, sessionId }) {
           routeReady={Boolean(route.provider && route.model)}
           attachments={sessionDraft.attachments}
           onAttachmentsChange={(attachments) => updateDraft({ attachments })}
+          // The hold-to-record control is deployment-wide (settings modal → Transcriber). The
+          // recording goes through the harness proxy, never straight to whisper, and the returned
+          // text is only put in the composer.
+          transcriberEnabled={Boolean(client?.getTranscriberSettings?.()?.enabled)}
+          onTranscribe={client?.transcribeAudio ? (blob) => client.transcribeAudio(blob) : undefined}
           // The operator's own declaration for this model, when there is one: an explicit `false`
           // disables the attach control instead of letting the upload be refused server-side.
           modelVision={client?.getModelVision?.(session.provider, session.model) ?? null}

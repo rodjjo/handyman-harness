@@ -515,6 +515,7 @@ mod questions;
 mod session_engine;
 mod sessions;
 mod settings;
+mod transcriber;
 mod todos;
 mod workspaces;
 mod buildkit;

@@ -6,6 +6,7 @@ import DeepDiving from './DeepDiving.jsx';
 import { MAX_ATTACHMENTS, formatBytes, readAttachment } from './attachments.js';
 import { MAX_QUEUED_MESSAGES } from './client.js';
 import QueueEditModal from './QueueEditModal.jsx';
+import HoldToRecordButton from './HoldToRecordButton.jsx';
 import './App.css';
 
 // The conversation view of the panel: the message list, the live composing view and the composer.
@@ -76,16 +77,26 @@ export default function Chat({
   onDraftChange,
   attachments,
   onAttachmentsChange,
+  // The audio-transcriber feature is deployment-wide and off when the settings modal says so.
+  // `onTranscribe(blob)` sends one held recording through the harness and resolves to
+  // `{ status, text }`; the returned text is appended to the composer, never sent automatically.
+  transcriberEnabled = false,
+  onTranscribe,
 }) {
   const [ownDraft, setOwnDraft] = useState('');
   const [ownAttachments, setOwnAttachments] = useState([]);
   const [attachError, setAttachError] = useState('');
+  const [transcribeError, setTranscribeError] = useState('');
   // The queued element whose editor modal is open, if any.
   const [editing, setEditing] = useState(null);
   const draftValue = draft !== undefined ? draft : ownDraft;
   const attachmentList = attachments !== undefined ? attachments : ownAttachments;
   const writeDraft = onDraftChange ?? setOwnDraft;
   const writeAttachments = onAttachmentsChange ?? setOwnAttachments;
+  // The transcription response can land after the operator has typed more; append to what is in
+  // the box now, not to the draft that existed when the button was pressed.
+  const draftRef = useRef(draftValue);
+  draftRef.current = draftValue;
   const fileInput = useRef(null);
   const [sendingLocal, setSendingLocal] = useState(sending);
   // Bumped on send, so the list re-pins to the bottom (see `MessageList`).
@@ -173,6 +184,16 @@ export default function Chat({
     }
   };
 
+  const handleAudio = useCallback(async (blob) => {
+    if (!onTranscribe) throw new Error('Audio transcription is not configured.');
+    const res = await onTranscribe(blob);
+    if (!res || res.status !== 'ok') throw new Error(res?.error || 'Could not transcribe the recording.');
+    const text = String(res.text ?? '').trim();
+    if (!text) throw new Error('No speech was recognized.');
+    const previous = draftRef.current ?? '';
+    writeDraft(previous.trim() ? `${previous.replace(/\s+$/, '')} ${text}` : text);
+  }, [onTranscribe, writeDraft]);
+
   return (
     <section className="chat">
       {/* No header here on purpose: the connection status is shown once, above the tabs, by
@@ -259,6 +280,9 @@ export default function Chat({
             file did not attach (not an image, too large, too many). */}
         {attachError && (
           <p className="chat__attach-error" role="alert">{attachError}</p>
+        )}
+        {transcribeError && (
+          <p className="chat__transcribe-error" role="alert">{transcribeError}</p>
         )}
 
         {/* A pending `ask_user_question` REPLACES the message input: while the turn
@@ -354,7 +378,11 @@ export default function Chat({
                   turn is actually running; an idle composer offers a *disabled Send* instead, so
                   the control about to become usable is the one on screen. A written instruction is
                   never thrown away to make room for stopping. */}
-              {hasContent ? (
+              <div className="chat__send-group">
+                {transcriberEnabled && onTranscribe && (
+                  <HoldToRecordButton onAudio={handleAudio} onError={setTranscribeError} />
+                )}
+                {hasContent ? (
                 <button
                   type="submit"
                   className={`chat__send${queueInsteadOfSend ? ' chat__send--queue' : ''}`}
@@ -389,6 +417,7 @@ export default function Chat({
                   Send
                 </button>
               )}
+              </div>
             </div>
           </form>
         )}

@@ -648,6 +648,12 @@ pub const PATH_RESTRICTIONS_FILE: &str = "path-restrictions.yml";
 /// The file (under the database root) that holds the operator's custom system prompt.
 pub const SYSTEM_PROMPT_FILE: &str = "system-prompt.yml";
 
+/// The file (under the database root) that holds the audio-transcriber settings.
+pub const TRANSCRIBER_SETTINGS_FILE: &str = "transcriber-settings.yml";
+
+/// The local whisper.cpp server the project is developed against.
+pub const DEFAULT_TRANSCRIBER_URL: &str = "http://127.0.0.1:1929";
+
 /// The directory (under the database root) that holds the approved skills library.
 pub const SKILLS_DIR: &str = "skills";
 /// The directory (under the database root) that holds the agent's unapproved proposals.
@@ -840,6 +846,28 @@ pub struct SystemPromptSetting {
     /// The prompt text, when the operator set one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prompt: Option<String>,
+}
+
+/// The operator's audio-transcriber settings, as persisted in [`TRANSCRIBER_SETTINGS_FILE`].
+///
+/// The harness forwards each recording to the configured whisper.cpp server; it never stores
+/// the audio itself. `enabled` is the settings modal's switch for the hold-to-record button.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TranscriberSettings {
+    /// Whether the hold-to-record control is offered (and the proxy accepts audio).
+    pub enabled: bool,
+    /// The whisper.cpp server base URL. The harness posts to `<url>/inference`.
+    pub url: String,
+}
+
+impl Default for TranscriberSettings {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            url: DEFAULT_TRANSCRIBER_URL.to_string(),
+        }
+    }
 }
 
 /// The operator's global path policy as persisted in [`PATH_RESTRICTIONS_FILE`].
@@ -1691,6 +1719,28 @@ impl Database {
                 Err(err) => Err(err.into()),
             },
         }
+    }
+
+    /// The file that holds the audio-transcriber settings.
+    pub fn transcriber_settings_file(&self) -> PathBuf {
+        self.root.join(TRANSCRIBER_SETTINGS_FILE)
+    }
+
+    /// Load the audio-transcriber settings.
+    ///
+    /// A missing file means the defaults: transcription is on, pointing at the local
+    /// whisper.cpp server (`http://127.0.0.1:1929`).
+    pub fn load_transcriber_settings(&self) -> Result<TranscriberSettings, DatabaseError> {
+        let path = self.transcriber_settings_file();
+        if !path.exists() {
+            return Ok(TranscriberSettings::default());
+        }
+        self.read_yaml(&path)
+    }
+
+    /// Persist the audio-transcriber settings (atomic write).
+    pub fn save_transcriber_settings(&self, settings: &TranscriberSettings) -> Result<(), DatabaseError> {
+        self.write_yaml(&self.transcriber_settings_file(), settings)
     }
 
     // --- Skills (`skills/`, `pending-skills/`, `skills-settings.yml`) ---------
@@ -3116,6 +3166,28 @@ mod tests {
         assert!(!db.system_prompt_file().exists());
         // Clearing twice is fine (the file is already gone).
         db.save_system_prompt(None).unwrap();
+
+        let _ = fs::remove_dir_all(&db.root());
+    }
+
+    #[test]
+    fn transcriber_settings_round_trip_with_local_whisper_defaults() {
+        let root = temp_db("transcriber-settings");
+        let _ = fs::remove_dir_all(&root);
+        let db = Database::new(&root).unwrap();
+
+        // Nothing saved: the local whisper.cpp server is the default target.
+        assert_eq!(
+            db.load_transcriber_settings().unwrap(),
+            TranscriberSettings { enabled: true, url: DEFAULT_TRANSCRIBER_URL.into() }
+        );
+        assert!(!db.transcriber_settings_file().exists());
+
+        let saved = TranscriberSettings { enabled: false, url: "http://192.0.2.5:1929/".into() };
+        db.save_transcriber_settings(&saved).unwrap();
+        assert_eq!(db.transcriber_settings_file(), root.join("transcriber-settings.yml"));
+        assert!(db.transcriber_settings_file().exists());
+        assert_eq!(db.load_transcriber_settings().unwrap(), saved);
 
         let _ = fs::remove_dir_all(&db.root());
     }

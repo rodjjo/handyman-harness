@@ -351,7 +351,7 @@ describe('McpPanel — the bridge surface', () => {
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent.trim());
     // `Registries` is the container feature's settings surface (`specs/feature-sandboxed-containers.md`
     // §8.3), beside the MCP bridge and the providers.
-    expect(tabs).toEqual(['Providers', 'Models', 'Path restrictions', 'System prompt', 'MCP', 'Registries']);
+    expect(tabs).toEqual(['Providers', 'Models', 'Path restrictions', 'System prompt', 'Transcriber', 'MCP', 'Registries']);
     fireEvent.click(screen.getByRole('tab', { name: 'MCP' }));
     // The panel's own toolbar counts what the bridge is serving.
     await waitFor(() => expect(screen.getByText('1 connected · 2 tools')).toBeInTheDocument());

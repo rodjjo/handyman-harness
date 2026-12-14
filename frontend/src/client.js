@@ -107,6 +107,11 @@ export class HarnessClient {
     // skill library and owned the same way: the MCP tab renders the backend's last answer.
     this._mcp = null;
 
+    // The audio-transcriber settings (`transcriber-settings.yml`): whether the composer offers
+    // hold-to-record, and the whisper.cpp server the harness forwards the recording to. Hidden
+    // until the first load so a deployment with transcription switched off never flashes the mic.
+    this._transcriber = { enabled: false, url: 'http://127.0.0.1:1929' };
+
     // The workspace's QEMU machines (`GET /api/vms?session_id=…`), keyed by session. The answer
     // carries the whole status — whether the workspace has the VM switch on (`workspace`),
     // whether this host can run QEMU (`available`), the backend's sentence when it cannot

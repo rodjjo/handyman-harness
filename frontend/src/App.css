@@ -779,6 +779,56 @@ details[open] > .msg__summary > .msg__caret::before {
   cursor: default;
 }
 
+/* The hold-to-record control sits immediately left of Send. It is red only while the pointer is
+   down (the recording ends on release; the text then lands in the message box). */
+.chat__mic {
+  align-self: center;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chat__mic:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-well);
+}
+
+.chat__mic:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chat__mic--recording {
+  border-color: #c62828;
+  background: #c62828;
+  color: #fff;
+}
+
+.chat__mic--recording:hover:not(:disabled) {
+  border-color: #b71c1c;
+  background: #b71c1c;
+}
+
+.chat__send-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.chat__transcribe-error {
+  margin: 0;
+  padding: 0 0.6rem 0.35rem;
+  color: var(--danger);
+  font-size: 0.75rem;
+}
+
 /* The stop button that replaces send while a turn is streaming. */
 .chat__stop {
   align-self: center;

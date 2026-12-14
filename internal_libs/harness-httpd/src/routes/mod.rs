@@ -13,5 +13,6 @@ pub(super) mod containers;
 pub(super) mod files;
 pub(super) mod providers;
 pub(super) mod sessions;
+pub(super) mod transcriber;
 pub(super) mod websocket;
 pub(super) mod workspaces;

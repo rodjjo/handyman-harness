@@ -73,7 +73,7 @@ clap = { version = "4", features = ["derive", "env"] }
 # `rustls` is enabled for the web-fetch tool, which must reach public https servers; it also
 # lets the agent client talk to an https endpoint. No system dependencies beyond a C compiler
 # (the rustls provider builds its own crypto).
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "charset"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "charset", "multipart"] }
 
 # The VM console's **terminal grid**: a VT parser that turns the guest's byte stream into the window a
 # terminal would be showing, so the agent reads a screen instead of a log (`specs/vm-console-specs.md`).
