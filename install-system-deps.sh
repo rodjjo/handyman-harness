@@ -113,6 +113,7 @@ WITH_RUST=0
 RUNTIME=0
 REVERT=0
 UPGRADE_FILE=
+UPGRADE_SCRATCH=
 MANAGER_OVERRIDE=
 
 usage() {
@@ -768,15 +769,17 @@ upgrade_from_tarball() {
     echo "install-system-deps.sh: no such tarball: $tarball" >&2
     exit 2
   fi
-  local scratch
-  scratch="$(mktemp -d)"
-  trap 'rm -rf "$scratch"' EXIT
-  if ! tar -xzf "$tarball" -C "$scratch"; then
+  # The EXIT trap runs after this function has returned, so the scratch path must live at the
+  # script's top level: a `local scratch` is out of scope there, and `set -u` turns the cleanup
+  # into "scratch: unbound variable" *after* a successful upgrade.
+  UPGRADE_SCRATCH="$(mktemp -d)"
+  trap 'rm -rf "${UPGRADE_SCRATCH:-}"' EXIT
+  if ! tar -xzf "$tarball" -C "$UPGRADE_SCRATCH"; then
     echo "install-system-deps.sh: $tarball did not unpack" >&2
     exit 2
   fi
   local payload
-  payload="$(find "$scratch" -maxdepth 1 -mindepth 1 -type d | head -n 1)"
+  payload="$(find "$UPGRADE_SCRATCH" -maxdepth 1 -mindepth 1 -type d | head -n 1)"
   if [ -z "$payload" ] || [ ! -d "$payload/bin" ]; then
     echo "install-system-deps.sh: $tarball does not look like a harness tarball (no <dir>/bin)" >&2
     exit 2

@@ -44,7 +44,7 @@
 use axum::{
     body::Body,
     extract::ws::{Message as WsMessage, WebSocket, WebSocketUpgrade},
-    extract::{Path, State},
+    extract::{DefaultBodyLimit, Path, State},
     http::{header, Response, StatusCode, Uri},
     routing::{delete, get, patch, post},
     Json, Router,
@@ -255,6 +255,19 @@ pub fn router(hub: SessionHub) -> Router {
         // The agent's system prompt (the settings modal's third tab): the live one, the
         // default a reset restores, and the way to change either.
         .route("/api/system-prompt", get(routes::providers::api_get_system_prompt).post(routes::providers::api_save_system_prompt))
+        // Audio transcription: the settings modal's tab (target URL and feature switch) and the
+        // in-memory proxy that forwards a recording to the configured whisper.cpp server. The
+        // larger body limit is the recording's; JSON routes keep axum's default.
+        .route(
+            "/api/transcriber-settings",
+            get(routes::transcriber::api_get_transcriber_settings)
+                .post(routes::transcriber::api_save_transcriber_settings),
+        )
+        .route(
+            "/api/transcribe",
+            post(routes::transcriber::api_transcribe)
+                .layer(DefaultBodyLimit::max(routes::transcriber::MAX_AUDIO_BYTES)),
+        )
         // The workspace skill library (the notebook's Skills tab): the inventory, the
         // the enablement toggles, the editor's saves and deletes, and the review queue for
         // the agent's proposals.

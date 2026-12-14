@@ -1723,6 +1723,30 @@ what a reset restores) → the saved `system-prompt.yml`. The file is written fo
 prompt: Always answer in the imperative mood. Prefer `read`/`write` over the shell.
 ```
 
+### Audio transcription (`transcriber-settings.yml`)
+
+The Settings modal's **Transcriber** tab points the harness at a whisper.cpp HTTP server
+(default `http://127.0.0.1:1929`, enabled) and switches the feature on or off. The
+composer's microphone button sits beside **Send**: while the pointer is held it records
+(and turns red), and on release it stops, posts the recording to the harness, and appends
+the returned text to the message box. Nothing is sent to the model until you press Send.
+
+The browser posts the audio bytes to `POST /api/transcribe`. The harness keeps them only
+in memory, forwards them as the multipart `file` field to `<url>/inference` with
+`response_format=json`, and returns `{ "status": "ok", "text": "…" }`. It writes no audio
+to the database, the workspace or a temporary file. The settings endpoints read and write
+`transcriber-settings.yml`:
+
+```yaml
+enabled: true
+url: http://127.0.0.1:1929
+```
+
+Disabling the setting removes the composer button and makes `POST /api/transcribe` answer
+`409`. The whisper.cpp server must accept the browser's recording format (WebM/Opus here);
+the upstream server converts it when started with `--convert` and ffmpeg available. The
+URL may be the base address or end at `/inference`.
+
 ### Logging
 
 Every harness component logs to stdout through one shared backend,

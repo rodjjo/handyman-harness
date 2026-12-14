@@ -11,8 +11,8 @@ There are three levels of tests. Each is runnable on its own or together via the
 | `cargo test` | Rust only | Unit/integration tests of the Rust crates |
 | `cd frontend && npm test` | frontend only | Component + client tests of the React app |
 
-Current totals: **1567 Rust tests** (every target plus doc-tests, 7 of them `#[ignore]`d, one of which
-pulls a real image) and **785 frontend tests** in 46 files, all green. Four of the ignored checks need the public internet (`cargo
+Current totals: **1719 Rust tests** (every target plus doc-tests, 10 of them `#[ignore]`d, one of which
+pulls a real image) and **792 frontend tests** in 47 files, all green. Four of the ignored checks need the public internet (`cargo
 test -p harness-webfetch-tools -- --ignored`): a real TLS fetch, a real same-origin redirect, a real
 cross-origin refusal and a
 real 404. A sixth is `ADD <url>`'s TLS path (`cargo test -p harness-docker-build --lib -- --ignored`): it

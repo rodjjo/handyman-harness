@@ -13,6 +13,8 @@
 #     deployment minted, and drives the container admin port with a client certificate it exported;
 #   * the **runtime installer** — `--runtime --check` on the extracted tree, which is what an operator
 #     runs on a machine that has none of this.
+#   * the **upgrade path** — `--upgrade` replaces the programs and leaves `database/` alone, from a
+#     tiny fake deployment so the check does not need a second copy of the bundle.
 #
 #   scripts/dist-check.sh target/dist/handyman-harness-0.1.66-amd64.tar.gz
 #
@@ -240,6 +242,35 @@ else
     ok "the server was stopped"
 fi
 server_pid=""
+
+step "the upgrade path: replace programs, keep database"
+upgrade_dir="$work/upgrade-target"
+mkdir -p "$upgrade_dir/bin" "$upgrade_dir/database"
+cp "$bundle/bin/install-system-deps.sh" "$upgrade_dir/bin/install-system-deps.sh"
+touch "$upgrade_dir/bin/handyman"
+printf 'precious database\n' >"$upgrade_dir/database/marker"
+mkdir -p "$work/upgrade-tmp"
+if TMPDIR="$work/upgrade-tmp" "$upgrade_dir/bin/install-system-deps.sh" --upgrade "$tarball" >"$work/upgrade.log" 2>&1; then
+    ok "--upgrade exits successfully"
+else
+    bad "--upgrade failed:"
+    tail -n 5 "$work/upgrade.log" | sed 's/^/        /' || true
+fi
+if [ -x "$upgrade_dir/bin/handyman-harness" ] && [ -x "$upgrade_dir/bin/handyman" ]; then
+    ok "bin/ was replaced from the tarball"
+else
+    bad "bin/ was not replaced from the tarball"
+fi
+if [ "$(cat "$upgrade_dir/database/marker" 2>/dev/null || true)" = "precious database" ]; then
+    ok "database/ was left alone"
+else
+    bad "database/ was touched by --upgrade"
+fi
+if [ -z "$(find "$work/upgrade-tmp" -mindepth 1 -print -quit)" ]; then
+    ok "the upgrade scratch directory was removed"
+else
+    bad "the upgrade left its scratch directory behind"
+fi
 
 printf '\n\033[1m%s\033[0m\n' "dist-check: $pass passed, $fail failed"
 if [ "$fail" -gt 0 ]; then

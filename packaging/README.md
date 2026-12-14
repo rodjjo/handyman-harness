@@ -68,6 +68,15 @@ sudo update-ca-certificates
 
 Chromium and Firefox keep their own certificate stores; import the same file there.
 
+### Audio transcription
+
+The composer has a microphone button beside **Send**. Hold it down to record (it turns red); releasing
+it sends the recording through the harness to the whisper.cpp server configured in **Settings →
+Transcriber** (default `http://127.0.0.1:1929`) and puts the typed text in the message box. The harness
+keeps no copy of the audio. The same tab has a switch to disable the control. The whisper.cpp server
+must accept the browser's WebM/Opus recording — the upstream server does when started with `--convert`
+and ffmpeg available.
+
 ## Reaching it from another machine
 
 The certificate is minted for this machine's names. To open the front end from elsewhere, either mint

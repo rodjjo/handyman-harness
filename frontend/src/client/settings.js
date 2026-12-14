@@ -51,4 +51,58 @@ export const settingsMethods = {
       }),
     );
   },
+
+  // The audio-transcriber settings: whether the composer offers the hold-to-record button and the
+  // whisper.cpp server URL the harness forwards each recording to (`GET /api/transcriber-settings`).
+  getTranscriberSettings() {
+    return { ...this._transcriber };
+  },
+
+  async loadTranscriberSettings() {
+    let res;
+    try {
+      res = await this._json(
+        await this.fetch(`${this.baseUrl}/api/transcriber-settings`, { credentials: 'same-origin' }),
+      );
+    } catch {
+      return null;
+    }
+    if (res && res.status === 'ok') {
+      this._transcriber = { enabled: Boolean(res.enabled), url: res.url ?? '' };
+      this.notify();
+    }
+    return res;
+  },
+
+  // Enable/disable the control and set the transcriber URL. The server validates and normalizes the
+  // URL; a refused save returns the sentence the tab shows, and the old setting stays in force.
+  async saveTranscriberSettings({ enabled, url }) {
+    const res = await this._jsonAny(
+      await this.fetch(`${this.baseUrl}/api/transcriber-settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ enabled: Boolean(enabled), url }),
+      }),
+    );
+    if (res && res.status === 'ok') {
+      this._transcriber = { enabled: Boolean(res.enabled), url: res.url ?? '' };
+      this.notify();
+    }
+    return res;
+  },
+
+  // Send one held recording to the harness's in-memory proxy (`POST /api/transcribe`). The harness
+  // forwards it to the configured whisper server and returns `{ status, text }`; the browser never
+  // talks to whisper directly and the audio is not stored.
+  async transcribeAudio(audio) {
+    return this._jsonAny(
+      await this.fetch(`${this.baseUrl}/api/transcribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': audio.type || 'application/octet-stream' },
+        credentials: 'same-origin',
+        body: audio,
+      }),
+    );
+  },
 };

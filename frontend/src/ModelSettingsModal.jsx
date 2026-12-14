@@ -1,4 +1,4 @@
-// The settings modal, opened from the sessions-panel footer. It has six tabs:
+// The settings modal, opened from the sessions-panel footer. It has seven tabs:
 //
 //   * **Providers** — one OpenAI-compatible endpoint each: its base URL and, when it wants
 //     one, its API key as a `${ENV_VAR}` **reference** expanded from the harness's
@@ -23,6 +23,9 @@
 //     applies again. This is also where the built-in prompt (what the agent is told about
 //     the tools, and so which tools it reaches for) can be read and adjusted per
 //     deployment.
+//   * **Transcriber** — the hold-to-record button's target whisper.cpp server and its enable
+//     switch (`transcriber-settings.yml`). The harness forwards each recording through its own
+//     API and keeps no copy; the returned text fills the composer.
 //   * **MCP** — the deployment's bridge to external Model Context Protocol servers
 //     (`mcp-servers.yml`): every declared server with its status and the tools it bridges,
 //     and the actions that govern it. It is *global* like the other tabs — one
@@ -41,6 +44,7 @@ import ModelsTab from './ModelsTab.jsx';
 import PathRestrictionsTab from './PathRestrictionsTab.jsx';
 import SystemPromptTab from './SystemPromptTab.jsx';
 import RegistriesTab from './RegistriesTab.jsx';
+import TranscriberTab from './TranscriberTab.jsx';
 
 export default function ModelSettingsModal({ client, onClose }) {
   const [tab, setTab] = useState('providers');
@@ -92,6 +96,15 @@ export default function ModelSettingsModal({ client, onClose }) {
           <button
             type="button"
             role="tab"
+            aria-selected={tab === 'transcriber'}
+            className={`modal__tab${tab === 'transcriber' ? ' modal__tab--active' : ''}`}
+            onClick={() => setTab('transcriber')}
+          >
+            Transcriber
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === 'mcp'}
             className={`modal__tab${tab === 'mcp' ? ' modal__tab--active' : ''}`}
             onClick={() => setTab('mcp')}
@@ -113,6 +126,7 @@ export default function ModelSettingsModal({ client, onClose }) {
         {tab === 'models' && <ModelsTab client={client} />}
         {tab === 'paths' && <PathRestrictionsTab client={client} />}
         {tab === 'prompt' && <SystemPromptTab client={client} />}
+        {tab === 'transcriber' && <TranscriberTab client={client} />}
         {tab === 'registries' && <RegistriesTab client={client} />}
         {tab === 'mcp' && (
           // The panel brings its own toolbar and list; the body is the scrolling frame around it.

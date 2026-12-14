@@ -35,6 +35,8 @@ export default function App({ client: clientProp }) {
   useEffect(() => {
     c.loadWorkspaces().catch(() => {});
     c.loadProviders().catch(() => {});
+    // The hold-to-record control and the transcriber settings tab read this deployment setting.
+    c.loadTranscriberSettings?.()?.catch?.(() => {});
     // The desktop view is a deployment feature, not a session one: one probe decides
     // whether the notebook's first tab offers it at all.
     // The desktop status is per session, so it is read when a session's Desktop tab is
